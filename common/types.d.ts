@@ -14,7 +14,7 @@ export interface ServerToClientEvents {
 	tilesPlaced: (tiles: PlacedTile[], deckLength: number) => void;
 	roomsUpdate: (rooms: PublicRooms) => void;
 	playersUpdate: (players: Players) => void;
-	gameStart: (hand: Tile[]) => void;
+	gameStart: (hand: Tile[], deckLength: number) => void;
 	gameEnd: (reason: EndReason) => void;
 }
 export interface ClientToServerEvents {
@@ -66,5 +66,5 @@ export type Rooms = Record<string, Room>;
 export type PublicRoom = Pick<Room, "host" | "players" | "auth" | "started" | "id">;
 export type PublicRooms = Record<string, PublicRoom>;
 export type Board = { [y: number]: { [x: number]: PlacedTile } };
-export type Player = { index: number; score: number };
+export type Player = { index: number; score: number; tiles?: number };
 export type Players = Record<string, Player>;

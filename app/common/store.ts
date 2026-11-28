@@ -1,8 +1,14 @@
 import { defineStore } from "pinia";
 
-import { EndReason, GO_OUT_BONUS } from "../../common/constants.js";
+import {
+	DUPLICATE_TILES,
+	EndReason,
+	GO_OUT_BONUS,
+	TILE_COLORS,
+	TILE_SHAPES,
+} from "../../common/constants.js";
 import { Board, HeldTile, PlacedTile, PublicRoom, PublicRooms } from "../../common/types";
-import { calculatePoints, generateDeck, JWTClaims } from "../../common/util.js";
+import { calculatePoints, JWTClaims } from "../../common/util.js";
 
 function getUsername() {
 	try {
@@ -30,7 +36,7 @@ const useStore = defineStore("state", {
 		endReason: null as null | EndReason,
 		board: {} as Board,
 		selectedTile: -1,
-		deckLength: generateDeck().length,
+		deckLength: TILE_COLORS.length * TILE_SHAPES.length * DUPLICATE_TILES,
 	}),
 	getters: {
 		boardSize(): { rows: [number, number]; columns: [number, number] } {

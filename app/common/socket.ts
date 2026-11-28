@@ -20,9 +20,9 @@ socket
 		const state = useStore();
 		state.publicRooms = rooms;
 	})
-	.on("gameStart", (hand) => {
+	.on("gameStart", (hand, deckLength) => {
 		const state = useStore();
-		state.$patch({ hand, status: "started" });
+		state.$patch({ hand, status: "started", deckLength });
 	})
 	.on("playersUpdate", (players) => {
 		const state = useStore();
@@ -38,7 +38,7 @@ socket
 	})
 	.on("gameEnd", (endReason) => {
 		const state = useStore();
-		state.$patch({ endReason, status: "ended" });
+		state.$patch({ endReason, status: "ended", deckLength: -1 });
 	});
 
 export default socket;

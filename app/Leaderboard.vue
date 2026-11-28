@@ -75,6 +75,7 @@ export default toNative(Leaderboard);
 .winner > img {
 	margin: 0 15px;
 	width: 180px;
+	user-select: none;
 }
 section {
 	position: fixed;

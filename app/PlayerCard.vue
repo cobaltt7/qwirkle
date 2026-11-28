@@ -5,19 +5,30 @@
 			:alt="`${player.username}'s avatar`"
 		/>
 		<p>
-			{{ player.username }} <span v-if="scores">{{ player.score }}</span>
+			{{ player.username }} <span class="score" v-if="scores">{{ player.score }}</span>
+			<span v-if="deckLength === 0">
+				-
+				<span class="tiles">
+					{{ player.tiles }} {{ player.tiles === 1 ? "tile" : "tiles" }} left
+				</span>
+			</span>
 		</p>
 	</div>
 </template>
 <script lang="ts">
 import { Vue, Prop, Component, toNative } from "vue-facing-decorator";
 import type { Player } from "../common/types";
+import useStore from "./common/store.ts";
 
 @Component
 class PlayerCard extends Vue {
 	@Prop() scores?: boolean;
 	@Prop({ default: false }) active!: boolean;
 	@Prop({ required: true }) player!: Player & { username: string };
+	get deckLength() {
+		const state = useStore();
+		return state.deckLength;
+	}
 }
 export default toNative(PlayerCard);
 </script>
@@ -50,7 +61,7 @@ p {
 	margin: 0;
 }
 
-span {
+.score {
 	display: inline-flex;
 	justify-content: center;
 	align-items: center;
@@ -58,5 +69,11 @@ span {
 	background-color: orange;
 	padding: 0 5px;
 	color: #000;
+}
+
+.tiles {
+	border-radius: 5px;
+	background: orangered;
+	padding: 0 5px;
 }
 </style>

@@ -122,6 +122,7 @@ export default function connectIo(server: HTTPServer) {
 					player.emit(
 						"gameStart",
 						(hands[player.data.username] = generateHand(room.deck)),
+						room.deck.length,
 					);
 				}
 
@@ -182,6 +183,7 @@ export default function connectIo(server: HTTPServer) {
 						(player?.score ?? 0)
 						+ calculatePoints(tiles, board)
 						+ GO_OUT_BONUS * +!hand.length,
+					tiles: hand.length,
 				};
 				io.to(roomId).emit("tilesPlaced", tiles, room.deck.length);
 				io.to(roomId).emit("playersUpdate", room.players);
@@ -219,6 +221,7 @@ export default function connectIo(server: HTTPServer) {
 				room.players[socket.data.username] = {
 					index: (player?.index ?? 0) + Object.keys(room.players).length,
 					score: player?.score ?? 0,
+					tiles: hand.length,
 				};
 				io.to(roomId).emit("playersUpdate", room.players);
 				callback((hands[socket.data.username] = sortHand(hand)));
