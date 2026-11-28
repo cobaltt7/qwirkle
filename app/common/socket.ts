@@ -4,17 +4,11 @@ import type { ClientToServerEvents, ServerToClientEvents } from "../../common/ty
 import io from "socket.io-client";
 
 import useStore from "./store.js";
+import { getCurrentTurn } from "../../common/util.js";
+
+const audio = new Audio("/assets/bell.mp3");
 
 const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io({ autoConnect: false });
-
-if (true) {
-	socket.on("connect", () =>
-		socket.io.on("open", () => {
-			setTimeout(() => (location.href = location.href), 2000);
-		}),
-	);
-}
-
 socket
 	.on("roomsUpdate", (rooms) => {
 		const state = useStore();
@@ -24,9 +18,13 @@ socket
 		const state = useStore();
 		state.$patch({ hand, status: "started", deckLength });
 	})
-	.on("playersUpdate", (players) => {
+	.on("playersUpdate", async (players) => {
 		const state = useStore();
-		if (state.room) state.room.players = players;
+		if (!state.room) return;
+
+		state.room.players = players;
+		if (state.status === "joined" || state.username === getCurrentTurn(players))
+			await audio.play();
 	})
 	.on("tilesPlaced", (tiles, deckLength) => {
 		const state = useStore();
@@ -40,5 +38,4 @@ socket
 		const state = useStore();
 		state.$patch({ endReason, status: "ended", deckLength: -1 });
 	});
-
 export default socket;
