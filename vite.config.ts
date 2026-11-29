@@ -48,4 +48,5 @@ export default {
 	logLevel: "error",
 	appType: "custom",
 	test: { coverage: { all: true, reporter: ["text", "text-summary"] } },
+	server: { allowedHosts: [".ngrok-free.app"] },
 } satisfies UserConfigExport;
