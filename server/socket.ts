@@ -28,7 +28,6 @@ import {
 	generateHand,
 	generateRoomId,
 	getCurrentTurn,
-	getPublicRooms,
 	getRandomTile,
 	sortHand,
 	tilesInLine,
@@ -50,7 +49,6 @@ export default function connectIo(server: HTTPServer) {
 	>(server);
 
 	io.on("connection", (socket) => {
-		socket.emit("roomsUpdate", getPublicRooms(rooms));
 		const roomId = [...socket.rooms.values()][1];
 		if (roomId) {
 			const room = rooms[roomId];
@@ -65,24 +63,26 @@ export default function connectIo(server: HTTPServer) {
 				socket.data.username = roomData.username;
 
 				const roomId = generateRoomId();
-				if (rooms[roomId]) return callback(jwt);
+				if (rooms[roomId])
+					throw new ReferenceError(`Created duplicate room ${rooms[roomId]}`);
 				const deck = Array.from(fullDeck);
 				const room: Room = {
 					deck,
 					board: {},
 					host: roomData.username,
 					players: {},
-					auth: roomData.auth,
-					private: roomData.private,
 					started: false,
 					id: roomId,
 				};
 
-				room.players[roomData.username] = { index: 0, score: 0 };
+				room.players[roomData.username] = {
+					index: 0,
+					score: 0,
+					username: roomData.username,
+				};
 				rooms[roomId] = room;
 
 				socket.join(roomId);
-				io.emit("roomsUpdate", getPublicRooms(rooms));
 				io.to(roomId).emit("playersUpdate", room.players);
 
 				callback(jwt, room);
@@ -98,12 +98,11 @@ export default function connectIo(server: HTTPServer) {
 				if (!room) return callback(JoinError.UndefinedRoom);
 
 				if (room?.players[username]) return callback(JoinError.DuplicateUsername);
-				room.players[username] = { index: 0, score: 0 };
+				room.players[username] = { index: 0, score: 0, username };
 
 				if (room.started) return callback(JoinError.AlreadyStarted);
 				socket.join(roomId);
-				callback();
-				io.emit("roomsUpdate", getPublicRooms(rooms));
+				callback(room);
 				io.to(roomId).emit("playersUpdate", room.players);
 			})
 			.on("startGame", async (callback) => {
@@ -125,8 +124,8 @@ export default function connectIo(server: HTTPServer) {
 					);
 				}
 
-				const sortedPlayers = Object.entries(room.players)
-					.map(([username]) => [username, countTiles(hands[username] ?? [])] as const)
+				const sortedPlayers = Object.keys(room.players)
+					.map((username) => [username, countTiles(hands[username] ?? [])] as const)
 					.sort(([, one], [, two]) => two - one);
 				for (const [index, [username]] of sortedPlayers.entries()) {
 					const player = room.players[username];
@@ -136,7 +135,6 @@ export default function connectIo(server: HTTPServer) {
 				}
 
 				io.to(roomId).emit("playersUpdate", room.players);
-				io.emit("roomsUpdate", getPublicRooms(rooms));
 			})
 			.on("placeTiles", async (tiles, callback) => {
 				const roomId = [...socket.rooms.values()][1];
@@ -183,6 +181,7 @@ export default function connectIo(server: HTTPServer) {
 						+ calculatePoints(tiles, board)
 						+ GO_OUT_BONUS * +!hand.length,
 					tiles: hand.length,
+					username: socket.data.username,
 				};
 				io.to(roomId).emit("tilesPlaced", tiles, room.deck.length);
 				io.to(roomId).emit("playersUpdate", room.players);
@@ -221,6 +220,7 @@ export default function connectIo(server: HTTPServer) {
 					index: (player?.index ?? 0) + Object.keys(room.players).length,
 					score: player?.score ?? 0,
 					tiles: hand.length,
+					username: socket.data.username,
 				};
 				io.to(roomId).emit("playersUpdate", room.players);
 				callback((hands[socket.data.username] = sortHand(hand)));

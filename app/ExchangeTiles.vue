@@ -57,7 +57,7 @@ form {
 	height: 100%;
 }
 
-form > :not(section) {
+form > :not(.hand) {
 	display: flex;
 	flex-wrap: wrap;
 	align-content: center;

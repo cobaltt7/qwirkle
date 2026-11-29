@@ -22,9 +22,10 @@ import useStore from "./common/store.ts";
 
 @Component
 class PlayerCard extends Vue {
-	@Prop() scores?: boolean;
+	@Prop({ default: false }) scores!: boolean;
 	@Prop({ default: false }) active!: boolean;
-	@Prop({ required: true }) player!: Player & { username: string };
+	@Prop({ required: true }) player!: Player;
+
 	get deckLength() {
 		const state = useStore();
 		return state.deckLength;

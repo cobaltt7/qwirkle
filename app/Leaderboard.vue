@@ -1,9 +1,6 @@
 <template>
 	<div class="winner" v-if="orderedPlayers?.[0]">
-		<PlayerCard
-			:scores="true"
-			:player="{ ...orderedPlayers[0][1], username: orderedPlayers[0][0] }"
-		/>
+		<PlayerCard :scores="true" :player="orderedPlayers[0][1]" />
 		<img
 			draggable="false"
 			alt="🥇"
@@ -11,10 +8,7 @@
 		/>
 	</div>
 	<div class="winner" v-if="orderedPlayers?.[1]">
-		<PlayerCard
-			:scores="true"
-			:player="{ ...orderedPlayers[1][1], username: orderedPlayers[1][0] }"
-		/>
+		<PlayerCard :scores="true" :player="orderedPlayers[1][1]" />
 		<img
 			draggable="false"
 			alt="🥈"
@@ -22,10 +16,7 @@
 		/>
 	</div>
 	<div class="winner" v-if="orderedPlayers?.[2]">
-		<PlayerCard
-			:scores="true"
-			:player="{ ...orderedPlayers[2][1], username: orderedPlayers[2][0] }"
-		/>
+		<PlayerCard :scores="true" :player="orderedPlayers[2][1]" />
 		<img
 			draggable="false"
 			alt="🥉"
@@ -36,6 +27,7 @@
 		:players="Object.fromEntries(orderedPlayers.slice(3))"
 		:scores="true"
 		:count-from="4"
+		class="players"
 	/>
 </template>
 <script lang="ts">
@@ -48,9 +40,9 @@ import useStore from "./common/store.js";
 class Leaderboard extends Vue {
 	get orderedPlayers() {
 		const state = useStore();
-		return Object.entries(state.room?.players || {}).sort(
-			([, one], [, two]) => two.score - one.score,
-		);
+		return Object.values(state.room?.players || {})
+			.sort((one, two) => two.score - one.score)
+			.map((player, index) => [player.username, { ...player, index }] as const);
 	}
 }
 export default toNative(Leaderboard);
@@ -77,7 +69,7 @@ export default toNative(Leaderboard);
 	width: 180px;
 	user-select: none;
 }
-section {
+.players {
 	position: fixed;
 	bottom: 0;
 	justify-content: center;

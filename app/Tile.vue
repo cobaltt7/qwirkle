@@ -98,7 +98,7 @@ export default toNative(Tile);
 .background {
 	display: inline-block;
 	position: relative;
-	z-index: 2;
+	z-index: 0;
 	cursor: var(--cursor);
 	background-color: #231f20;
 	width: 100%;

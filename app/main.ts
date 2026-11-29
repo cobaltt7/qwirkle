@@ -9,6 +9,4 @@ import App from "./App.vue";
 const app = createApp(App);
 const pinia = createPinia();
 app.use(pinia);
-
-const vue = app.mount(document.body, true);
-if (true) (window as any).vue = vue;
+app.mount(document.body, true);

@@ -1,12 +1,12 @@
 <template>
-	<section>
+	<section class="players">
 		<PlayerCard
-			v-for="(player, index) in Object.entries(players).sort(
-				([, one], [, two]) => one.index - two.index,
+			v-for="(player, index) in Object.values(players).sort(
+				(one, two) => one.index - two.index,
 			)"
 			:scores
-			:player="{ ...player[1], username: player[0] }"
-			:active="player[0] === username"
+			:player="player"
+			:active="player.username === username"
 			:data-index="typeof countFrom === 'number' ? '#' + (countFrom + index) : undefined"
 		/>
 	</section>
@@ -19,7 +19,7 @@ import useStore from "./common/store.js";
 
 @Component({ components: { PlayerCard } })
 class PlayersList extends Vue {
-	@Prop scores?: boolean;
+	@Prop({ default: false }) scores!: boolean;
 	@Prop({ required: true }) players!: Players;
 	@Prop countFrom?: number;
 
@@ -31,7 +31,7 @@ class PlayersList extends Vue {
 export default toNative(PlayersList);
 </script>
 <style scoped>
-section {
+.players {
 	display: flex;
 	flex-shrink: 0;
 	align-items: center;

@@ -9,7 +9,6 @@ import {
 	generateHand,
 	generateRoomId,
 	getCurrentTurn,
-	getPublicRooms,
 	getRandomTile,
 	sortHand,
 	tilesInLine,
@@ -391,24 +390,6 @@ describe("countTiles", () => {
 		).toEqual(12));
 });
 
-describe("getPublicRooms", () => {
-	const baseRoom = { auth: false, board: {}, deck: [], host: "foobar", id: "a", players: {} };
-
-	it("should remove private unstarted rooms", () =>
-		expect(getPublicRooms({ a: { ...baseRoom, private: true, started: false } })).toEqual({}));
-
-	it("should remove public started rooms", () =>
-		expect(getPublicRooms({ a: { ...baseRoom, private: false, started: true } })).toEqual({}));
-
-	it("should remove private started rooms", () =>
-		expect(getPublicRooms({ a: { ...baseRoom, private: true, started: true } })).toEqual({}));
-
-	it("should not remove public unstarted rooms", () =>
-		expect(getPublicRooms({ a: { ...baseRoom, private: false, started: false } })).toEqual({
-			a: { auth: false, host: "foobar", id: "a", players: {}, started: false },
-		}));
-});
-
 describe("generateRoomId", () => {
 	it("should be 8 characters long", () => expect(generateRoomId().length).toEqual(8));
 });
@@ -531,9 +512,9 @@ describe("getCurrentTurn", () => {
 	it("should return the username of the player with the smallest index", () =>
 		expect(
 			getCurrentTurn({
-				player1: { index: 2, score: 10 },
-				player2: { index: 1, score: 15 },
-				player3: { index: 3, score: 5 },
+				player1: { index: 2, score: 10, username: "player1" },
+				player2: { index: 1, score: 15, username: "player2" },
+				player3: { index: 3, score: 5, username: "player3" },
 			}),
 		).toEqual("player2"));
 });

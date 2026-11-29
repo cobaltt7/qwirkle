@@ -12,7 +12,6 @@ import { JWTClaims } from "./util.js";
 
 export interface ServerToClientEvents {
 	tilesPlaced: (tiles: PlacedTile[], deckLength: number) => void;
-	roomsUpdate: (rooms: PublicRooms) => void;
 	playersUpdate: (players: Players) => void;
 	gameStart: (hand: Tile[], deckLength: number) => void;
 	gameEnd: (reason: EndReason) => void;
@@ -23,12 +22,9 @@ export interface ClientToServerEvents {
 	joinRoom: (
 		roomId: string,
 		auth: { jwt: string } | JWTClaims,
-		callback: (response?: JoinError) => void,
+		callback: (response: JoinError | Room) => void,
 	) => void;
-	createRoom: (
-		roomData: JWTClaims & Pick<Room, "auth" | "private">,
-		callback: { (jwt: string, room?: Room): void },
-	) => void;
+	createRoom: (roomData: JWTClaims, callback: { (jwt: string, room: Room): void }) => void;
 	mounted: () => void;
 	startGame: (callback: (response: StartError) => void) => void;
 }
@@ -57,14 +53,10 @@ export type Room = {
 	deck: Tile[];
 	host: string;
 	players: Players;
-	auth: boolean | { discord: boolean; github: boolean };
-	private: boolean;
 	started: boolean;
 	id: string;
 };
 export type Rooms = Record<string, Room>;
-export type PublicRoom = Pick<Room, "host" | "players" | "auth" | "started" | "id">;
-export type PublicRooms = Record<string, PublicRoom>;
 export type Board = { [y: number]: { [x: number]: PlacedTile } };
-export type Player = { index: number; score: number; tiles?: number };
+export type Player = { index: number; score: number; username: string; tiles?: number };
 export type Players = Record<string, Player>;

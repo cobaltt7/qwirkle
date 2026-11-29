@@ -1,9 +1,10 @@
-import type { Board, Location, PlacedTile, Players, PublicRooms, Rooms, Tile } from "./types.js";
+import type { Board, Location, PlacedTile, Players, Tile } from "./types.js";
 
 import {
 	DUPLICATE_TILES,
 	HAND_SIZE,
 	PlaceError,
+	QWIRKLE_BONUS,
 	QWIRKLE_LENGTH,
 	TILE_COLORS,
 	TILE_SHAPES,
@@ -61,7 +62,7 @@ export function tilesInLine(tiles: Location[], board: Board) {
 
 export function calculatePoints(tiles: Location[], board: Board) {
 	const score = getNeighborhoods(tiles, board).reduce(
-		(acc, { length }) => acc + length * (Number(length === QWIRKLE_LENGTH) + 1),
+		(acc, { length }) => acc + length + (length === QWIRKLE_LENGTH ? QWIRKLE_BONUS : 0),
 		0,
 	);
 	return Math.max(score, tiles.length);
@@ -132,24 +133,7 @@ function count(tiles: Tile[], key: "color" | "shape") {
 		counts[value] = count;
 	}
 
-	return largestFound * (Number(largestFound === QWIRKLE_LENGTH) + 1);
-}
-
-export function getPublicRooms(rooms: Rooms): PublicRooms {
-	return Object.fromEntries(
-		Object.entries(rooms)
-			.filter(([, room]) => !room.private && !room.started)
-			.map(([id, room]) => [
-				id,
-				{
-					auth: room.auth,
-					host: room.host,
-					players: room.players,
-					started: room.started,
-					id: room.id,
-				},
-			]),
-	);
+	return largestFound + (largestFound === QWIRKLE_LENGTH ? QWIRKLE_BONUS : 0);
 }
 
 export function generateRoomId() {

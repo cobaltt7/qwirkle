@@ -10,10 +10,6 @@ const audio = new Audio("/assets/bell.mp3");
 
 const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io({ autoConnect: false });
 socket
-	.on("roomsUpdate", (rooms) => {
-		const state = useStore();
-		state.publicRooms = rooms;
-	})
 	.on("gameStart", (hand, deckLength) => {
 		const state = useStore();
 		state.$patch({ hand, status: "started", deckLength });

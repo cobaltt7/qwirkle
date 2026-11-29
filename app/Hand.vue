@@ -1,5 +1,5 @@
 <template>
-	<section id="hand">
+	<section class="hand">
 		<button
 			class="background"
 			v-for="[index, tile] in hand.entries()"
@@ -15,9 +15,9 @@
 			>
 			</div>
 		</button>
-		<section id="buttons">
+		<div>
 			<slot></slot>
-		</section>
+		</div>
 	</section>
 </template>
 <script lang="ts">
@@ -38,7 +38,7 @@ class Hand extends Vue {
 export default toNative(Hand);
 </script>
 <style scoped>
-#hand {
+.hand {
 	display: flex;
 	flex-shrink: 0;
 	align-items: center;

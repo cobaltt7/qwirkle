@@ -2,10 +2,13 @@ export const TILE_COLORS = ["red", "orange", "yellow", "green", "blue", "purple"
 export type TileColor = (typeof TILE_COLORS)[number];
 export const TILE_SHAPES = ["circle", "clover", "diamond", "square", "star", "triangle"] as const;
 export type TileShape = (typeof TILE_SHAPES)[number];
-
-export const QWIRKLE_LENGTH = 6;
-export const HAND_SIZE = 6;
 export const DUPLICATE_TILES = 3;
+
+export const FULL_DECK_SIZE = TILE_COLORS.length * TILE_SHAPES.length * DUPLICATE_TILES;
+
+export const HAND_SIZE = 6;
+export const QWIRKLE_LENGTH = 6;
+export const QWIRKLE_BONUS = 6;
 export const GO_OUT_BONUS = 6;
 
 export enum PlaceError {

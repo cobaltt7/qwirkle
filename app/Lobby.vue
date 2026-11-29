@@ -21,7 +21,7 @@ class Lobby extends Vue {
 	}
 	get players() {
 		const state = useStore();
-		return state.room?.players;
+		return state.room?.players ?? {};
 	}
 
 	startGame() {
