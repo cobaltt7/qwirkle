@@ -37,6 +37,7 @@ const useStore = defineStore("state", {
 		board: {} as Board,
 		selectedTile: -1,
 		deckLength: TILE_COLORS.length * TILE_SHAPES.length * DUPLICATE_TILES,
+		lastMove: new Map<number, Set<number>>(),
 	}),
 	getters: {
 		boardSize(): { rows: [number, number]; columns: [number, number] } {

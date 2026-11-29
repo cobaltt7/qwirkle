@@ -1,5 +1,14 @@
 <template>
-	<div @click="tilePlaced"><TileImage v-if="tile" :color="tile.color" :shape="tile.shape" /></div>
+	<div class="tile" @click="tilePlaced" :class="{ temporary: tile?.temporary, last }">
+		<div class="background" v-if="tile">
+			<div
+				class="shape"
+				:title="`${tile.color} ${tile.shape}`"
+				:style="{ background: tile.color, mask: `url('./assets/${tile.shape}.svg')` }"
+			>
+			</div>
+		</div>
+	</div>
 </template>
 <script lang="ts">
 import { Prop, Vue, Component, toNative } from "vue-facing-decorator";
@@ -9,9 +18,8 @@ import { verifyTile } from "../common/util.js";
 import { PlaceError } from "../common/constants.js";
 import useStore from "./common/store.js";
 import { toRaw } from "vue";
-import TileImage from "./TileImage.vue";
 
-@Component({ components: { TileImage } })
+@Component
 class Tile extends Vue {
 	@Prop({ required: true }) columnIndex!: number;
 	@Prop({ required: true }) rowIndex!: number;
@@ -28,6 +36,10 @@ class Tile extends Vue {
 	get tile() {
 		const state = useStore();
 		return state.board[this.y]?.[this.x] ?? null;
+	}
+	get last(): boolean {
+		const state = useStore();
+		return state.lastMove.get(this.y)?.has(this.x) ?? false;
 	}
 
 	tilePlaced() {
@@ -75,11 +87,37 @@ class Tile extends Vue {
 export default toNative(Tile);
 </script>
 <style scoped>
-div {
+.tile {
 	display: inline-block;
 	cursor: pointer;
 	aspect-ratio: 1;
-	width: calc(100px * var(--scale));
 	height: calc(100px * var(--scale));
+}
+
+.background {
+	display: inline-block;
+	z-index: 2;
+	cursor: var(--cursor);
+	background-color: #231f20;
+	width: 100%;
+	height: 100%;
+}
+
+.last .background {
+	background-color: #594f52;
+}
+
+.shape {
+	height: 100%;
+}
+
+.tile.temporary::before {
+	position: absolute;
+	z-index: 1;
+	box-shadow: 0 0 0 5px dimgrey;
+	/* box-shadow: 0 0 20px 0 black; */
+	width: 100%;
+	height: 100%;
+	content: "";
 }
 </style>

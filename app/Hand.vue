@@ -1,13 +1,19 @@
 <template>
 	<section id="hand">
 		<button
+			class="background"
 			v-for="[index, tile] in hand.entries()"
 			@click="selectTile(index)"
 			:class="getClasses(index, tile)"
 			:title="`${tile.color} ${tile.shape}`"
 			type="button"
 		>
-			<TileImage v-if="tile" :color="tile.color" :shape="tile.shape" />
+			<div
+				class="shape"
+				:title="`${tile.color} ${tile.shape}`"
+				:style="{ background: tile.color, mask: `url('./assets/${tile.shape}.svg')` }"
+			>
+			</div>
 		</button>
 		<section id="buttons">
 			<slot></slot>
@@ -18,9 +24,8 @@
 import { Vue, Component, Prop, toNative } from "vue-facing-decorator";
 import useStore from "./common/store.js";
 import { HeldTile } from "../common/types";
-import TileImage from "./TileImage.vue";
 
-@Component({ components: { TileImage } })
+@Component
 class Hand extends Vue {
 	@Prop selectTile!: (index: number) => void;
 	@Prop getClasses!: (index: number, tile: HeldTile) => { selected?: boolean; placed?: boolean };
@@ -37,15 +42,23 @@ export default toNative(Hand);
 	display: flex;
 	flex-shrink: 0;
 	align-items: center;
-	margin: 10px 0;
 }
 
-#hand > button {
-	margin: 5px;
+.background {
+	display: inline-block;
+	position: relative;
+	cursor: var(--cursor);
+	margin: 0 5px;
 	border: none;
-	background: #eee;
+	background-color: #231f20;
 	padding: 0;
-	aspect-ratio: 1;
+	width: 100px;
+	height: 100px;
+}
+.shape {
+	position: absolute;
+	inset: 0;
+	width: 100%;
 	height: 100%;
 }
 
@@ -55,12 +68,9 @@ export default toNative(Hand);
 
 .selected {
 	cursor: not-allowed;
-}
-
-.selected .background {
-	margin: auto;
-	box-shadow: 0 0 5px 0 #000000;
-	width: 80%;
-	height: 80%;
+	margin: 0 15px;
+	box-shadow: 0 0 10px 0 #000000;
+	width: 80px;
+	height: 80px;
 }
 </style>

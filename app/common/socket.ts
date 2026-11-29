@@ -28,11 +28,13 @@ socket
 	})
 	.on("tilesPlaced", (tiles, deckLength) => {
 		const state = useStore();
-		tiles.map((tile) => {
+		const lastMove = new Map<number, Set<number>>();
+		for (const tile of tiles) {
 			(state.board[tile.y] ??= {})[tile.x] = tile;
-		});
+			lastMove.getOrInsert(tile.y, new Set()).add(tile.x);
+		}
+		state.lastMove = lastMove;
 		state.deckLength = deckLength;
-		state.selectedTile = -1;
 	})
 	.on("gameEnd", (endReason) => {
 		const state = useStore();
