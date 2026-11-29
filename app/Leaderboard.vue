@@ -36,7 +36,7 @@ import PlayerCard from "./PlayerCard.vue";
 import PlayersList from "./PlayersList.vue";
 import useStore from "./common/store.js";
 
-@Component({ components: { PlayersList, PlayerCard } })
+@Component({ components: { PlayerCard, PlayersList } })
 class Leaderboard extends Vue {
 	get orderedPlayers() {
 		const state = useStore();

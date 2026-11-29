@@ -27,8 +27,11 @@ import { HeldTile } from "../common/types";
 
 @Component
 class Hand extends Vue {
-	@Prop selectTile!: (index: number) => void;
-	@Prop getClasses!: (index: number, tile: HeldTile) => { selected?: boolean; placed?: boolean };
+	@Prop({ required: true }) selectTile!: (index: number) => void;
+	@Prop({ default: () => ({}) }) getClasses!: (
+		index: number,
+		tile: HeldTile,
+	) => { selected?: boolean; placed?: boolean };
 
 	get hand() {
 		const state = useStore();

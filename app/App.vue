@@ -18,7 +18,7 @@ import Leaderboard from "./Leaderboard.vue";
 import useStore from "./common/store.js";
 import socket from "./common/socket.js";
 
-@Component({ components: { TitleBar, Game, Home, Lobby, Leaderboard } })
+@Component({ components: { Game, Home, Leaderboard, Lobby, TitleBar } })
 class App extends Vue {
 	get status() {
 		const store = useStore();

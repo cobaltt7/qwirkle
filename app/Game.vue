@@ -36,21 +36,17 @@
 </template>
 <script lang="ts">
 import { Vue, Component, Ref, toNative } from "vue-facing-decorator";
-import PlayersList from "./PlayersList.vue";
 import Tile from "./Tile.vue";
-import { dragscroll } from "vue-dragscroll";
 import useStore from "./common/store.js";
 import { FULL_DECK_SIZE, PlaceError } from "../common/constants.js";
+import PlayersList from "./PlayersList.vue";
 import socket from "./common/socket.js";
 import ExchangeTiles from "./ExchangeTiles.vue";
 import Hand from "./Hand.vue";
 import { HeldTile } from "../common/types";
 import Board from "./Board.vue";
 
-@Component({
-	directives: { dragscroll },
-	components: { Board, PlayersList, Tile, ExchangeTiles, Hand },
-})
+@Component({ components: { Board, ExchangeTiles, Hand, PlayersList, Tile } })
 class Game extends Vue {
 	scale = 1;
 	SCALE_BOUNDS = [0.35, 1.5] as const;

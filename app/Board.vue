@@ -22,7 +22,7 @@ import Tile from "./Tile.vue";
 import { dragscroll } from "vue-dragscroll";
 import useStore from "./common/store.js";
 
-@Component({ directives: { dragscroll }, components: { Tile } })
+@Component({ components: { Tile }, directives: { dragscroll } })
 class Board extends Vue {
 	scale = 1;
 	SCALE_BOUNDS = [0.35, 1.5] as const;
