@@ -25,7 +25,11 @@
 		</template>
 	</Hand>
 
-	<div class="deck" :style="{ '--deck-size': deckPercentage }" :title="`${deckLength} tiles left`">
+	<div
+		class="deck"
+		:style="{ '--deck-size': deckPercentage }"
+		:title="`${deckLength} tiles left`"
+	>
 	</div>
 
 	<ExchangeTiles ref="exchange" />

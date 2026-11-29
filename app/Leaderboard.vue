@@ -24,10 +24,10 @@
 		/>
 	</div>
 	<PlayersList
+		class="players"
 		:players="Object.fromEntries(orderedPlayers.slice(3))"
 		:scores="true"
 		:count-from="4"
-		class="players"
 	/>
 </template>
 <script lang="ts">
