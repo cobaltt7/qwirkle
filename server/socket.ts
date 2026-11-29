@@ -115,7 +115,6 @@ export default function connectIo(server: HTTPServer) {
 				if (room.host !== socket.data.username) return callback(StartError.NoPermissions);
 
 				room.started = true;
-				room.board[0] = {};
 
 				const allPlayers = await io.in(roomId).fetchSockets();
 				for (const player of allPlayers) {

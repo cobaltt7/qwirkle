@@ -51,7 +51,7 @@ class Tile extends Vue {
 		if (state.username !== currentTurn) return alert(PlaceError[PlaceError.NotYourTurn]);
 
 		const tile: PlacedTile = { ...heldTile, x: this.x, y: this.y, temporary: true };
-		(board[tile.y] ??= {})[tile.x] = tile;
+		(board[tile.y] ??= {})[tile.x] = { ...tile };
 
 		const error = verifyTile(tile, board);
 		if (error) return alert(PlaceError[error]);
@@ -59,8 +59,16 @@ class Tile extends Vue {
 		if (!tilesInLine([...state.placedTiles, tile], board))
 			return alert(PlaceError[PlaceError.NotInLine]);
 
+		if (
+			Object.values(board).map(Object.values).flat().length === 1
+			&& (tile.y !== 0 || tile.x !== 0)
+		) {
+			tile.x = 0;
+			tile.y = 0;
+		}
+
 		heldTile.placed = true;
-		state.board = board;
+		(state.board[tile.y] ??= {})[tile.x] = tile;
 		state.selectedTile = -1;
 	}
 }
