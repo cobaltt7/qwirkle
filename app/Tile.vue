@@ -89,6 +89,7 @@ export default toNative(Tile);
 <style scoped>
 .tile {
 	display: inline-block;
+	position: relative;
 	cursor: pointer;
 	aspect-ratio: 1;
 	height: calc(100px * var(--scale));
@@ -96,6 +97,7 @@ export default toNative(Tile);
 
 .background {
 	display: inline-block;
+	position: relative;
 	z-index: 2;
 	cursor: var(--cursor);
 	background-color: #231f20;
@@ -103,15 +105,19 @@ export default toNative(Tile);
 	height: 100%;
 }
 
-.last .background {
+.temporary .background {
 	background-color: #594f52;
+}
+
+.last .background {
+	z-index: 2;
 }
 
 .shape {
 	height: 100%;
 }
 
-.tile.temporary::before {
+.tile.last::before {
 	position: absolute;
 	z-index: 1;
 	box-shadow: 0 0 0 5px dimgrey;
