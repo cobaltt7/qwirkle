@@ -1,9 +1,6 @@
 <template>
 	<div :class="{ active }">
-		<img
-			:src="`https://api.dicebear.com/5.x/fun-emoji/png?backgroundType=gradientLinear,solid&seed=${player.username}`"
-			:alt="`${player.username}'s avatar`"
-		/>
+		<img :src="avatar" :alt="`${player.username}'s avatar`" @click="nextAvatar" />
 		<p>
 			{{ player.username }} <span class="score" v-if="scores">{{ player.score }}</span>
 			<span v-if="deckLength === 0">
@@ -19,12 +16,30 @@
 import { Vue, Prop, Component, toNative } from "vue-facing-decorator";
 import type { Player } from "../common/types";
 import useStore from "./common/store.ts";
+import socket from "./common/socket.ts";
+import { StartError } from "../common/constants.ts";
 
 @Component
 class PlayerCard extends Vue {
 	@Prop({ default: false }) scores!: boolean;
 	@Prop({ default: false }) active!: boolean;
 	@Prop({ required: true }) player!: Player;
+
+	get avatar() {
+		return `/assets/avatar.svg?${new URLSearchParams({
+			seed: this.player.seed ?? this.player.username,
+		})}`;
+	}
+
+	nextAvatar() {
+		const state = useStore();
+		if (state.status === "started" || state.username !== this.player.username) return;
+
+		this.player.seed = Math.random().toString();
+		socket.emit("updateAvatar", this.player.seed, (response) => {
+			if (response) alert(StartError[response]);
+		});
+	}
 
 	get deckLength() {
 		const state = useStore();

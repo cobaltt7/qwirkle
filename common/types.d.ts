@@ -19,6 +19,7 @@ export interface ServerToClientEvents {
 export interface ClientToServerEvents {
 	exchangeTiles: (tiles: number[], callback: (hand: ExchangeError | Tile[]) => void) => void;
 	placeTiles: (tiles: PlacedTile[], callback: (hand: PlaceError | Tile[]) => void) => void;
+	updateAvatar: (seed: string, callback: (response?: StartError) => void) => void;
 	joinRoom: (
 		roomId: string,
 		auth: { jwt: string } | JWTClaims,
@@ -58,5 +59,11 @@ export type Room = {
 };
 export type Rooms = Record<string, Room>;
 export type Board = { [y: number]: { [x: number]: PlacedTile } };
-export type Player = { index: number; score: number; username: string; tiles?: number };
+export type Player = {
+	index: number;
+	score: number;
+	username: string;
+	seed?: string;
+	tiles?: number;
+};
 export type Players = Record<string, Player>;

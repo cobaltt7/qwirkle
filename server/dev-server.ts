@@ -6,6 +6,7 @@ import url from "node:url";
 import { createServer as createViteServer } from "vite";
 
 import preload from "./preload.js";
+import avatar from "./avatars.js";
 
 const dirname = path.dirname(url.fileURLToPath(import.meta.url));
 const vite = await createViteServer({
@@ -25,6 +26,7 @@ const vite = await createViteServer({
 export default http.createServer(async (request, response) => {
 	try {
 		if (request.url === "/main.ts") request.url = "/app/main.ts";
+		else if (await avatar(request.url, response)) return;
 		vite.middlewares(request, response, serveHtml(request, response));
 	} catch (error) {
 		response

@@ -105,6 +105,23 @@ export default function connectIo(server: HTTPServer) {
 				callback(room);
 				io.to(roomId).emit("playersUpdate", room.players);
 			})
+			.on("updateAvatar", (seed, callback) => {
+				const roomId = [...socket.rooms.values()][1];
+				if (!roomId) return callback(StartError.NotInRoom);
+
+				const room = rooms[roomId];
+				if (!room) return callback(StartError.UndefinedRoom);
+
+				if (room.started) return callback(StartError.AlreadyStarted);
+
+				const player = room.players[socket.data.username];
+				if (!player) return callback(StartError.NoPermissions);
+
+				player.seed = seed;
+				room.players[socket.data.username] = player;
+				io.to(roomId).emit("playersUpdate", room.players);
+				callback();
+			})
 			.on("startGame", async (callback) => {
 				const roomId = [...socket.rooms.values()][1];
 				if (!roomId) return callback(StartError.NotInRoom);
@@ -182,6 +199,7 @@ export default function connectIo(server: HTTPServer) {
 						+ GO_OUT_BONUS * +!hand.length,
 					tiles: hand.length,
 					username: socket.data.username,
+					seed: player?.seed,
 				};
 				io.to(roomId).emit("tilesPlaced", tiles, room.deck.length);
 				io.to(roomId).emit("playersUpdate", room.players);
@@ -221,6 +239,7 @@ export default function connectIo(server: HTTPServer) {
 					score: player?.score ?? 0,
 					tiles: hand.length,
 					username: socket.data.username,
+					seed: player?.seed,
 				};
 				io.to(roomId).emit("playersUpdate", room.players);
 				callback((hands[socket.data.username] = sortHand(hand)));
