@@ -29,6 +29,7 @@ export enum JoinError {
 	UndefinedRoom,
 	DuplicateUsername,
 	AlreadyStarted,
+	CantRejoin,
 }
 export enum StartError {
 	UndefinedRoom,

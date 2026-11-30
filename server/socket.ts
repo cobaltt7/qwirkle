@@ -240,6 +240,45 @@ export default function connectIo(server: HTTPServer) {
 				};
 				io.to(roomId).emit("playersUpdate", room.players);
 				callback((hands[socket.data.username] = sortHand(hand)));
+			})
+			.on("disconnecting", () => {
+				const roomId = [...socket.rooms.values()][1];
+				if (!roomId) return;
+
+				const room = rooms[roomId];
+				if (!room) return;
+
+				if (room.started) {
+					const player = room.players[socket.data.username];
+					if (!player) return;
+					player.disconnected = true;
+					room.players[socket.data.username] = player;
+				} else {
+					delete room.players[socket.data.username];
+				}
+
+				io.to(roomId).emit("playersUpdate", room.players);
+			})
+			.on("reconnect", async (jwt, callback) => {
+				const { username, roomId } = (await jwtVerify(jwt, secret)).payload as JWTClaims;
+				if (!username || typeof username !== "string")
+					throw new TypeError("Username must be a string");
+				socket.data.username = username;
+
+				const room = rooms[roomId];
+				if (!room) return callback(JoinError.UndefinedRoom);
+
+				if (!room?.players[username]) return callback(JoinError.CantRejoin);
+				room.players[username].disconnected = false;
+
+				socket.join(roomId);
+				callback({
+					...room,
+					deck: [],
+					deckLength: room.deck.length,
+					hand: (hands[socket.data.username] ??= generateHand(room.deck)),
+				});
+				io.to(roomId).emit("playersUpdate", room.players);
 			});
 	});
 }

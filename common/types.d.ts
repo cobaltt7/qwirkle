@@ -17,6 +17,10 @@ export interface ServerToClientEvents {
 	gameEnd: (reason: EndReason) => void;
 }
 export interface ClientToServerEvents {
+	reconnect(
+		jwt: string,
+		callback: (response: JoinError | (Room & { deckLength: number; hand: Tile[] })) => void,
+	): void;	
 	exchangeTiles: (tiles: number[], callback: (hand: ExchangeError | Tile[]) => void) => void;
 	placeTiles: (tiles: PlacedTile[], callback: (hand: PlaceError | Tile[]) => void) => void;
 	updateAvatar: (seed: string, callback: (response?: StartError) => void) => void;
@@ -65,5 +69,6 @@ export type Player = {
 	username: string;
 	seed?: string;
 	tiles?: number;
+	disconnected?: boolean;
 };
 export type Players = Record<string, Player>;

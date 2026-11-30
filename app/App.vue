@@ -6,6 +6,7 @@
 		<Game v-else-if="status === 'started'" />
 		<Leaderboard v-else />
 	</main>
+	<Overlay />
 </template>
 <script lang="ts">
 import { Component, Hook, Vue, toNative } from "vue-facing-decorator";
@@ -17,8 +18,9 @@ import Lobby from "./Lobby.vue";
 import Leaderboard from "./Leaderboard.vue";
 import useStore from "./common/store.js";
 import socket from "./common/socket.js";
+import Overlay from "./Overlay.vue";
 
-@Component({ components: { Game, Home, Leaderboard, Lobby, TitleBar } })
+@Component({ components: { Game, Home, Leaderboard, Lobby, Overlay, TitleBar } })
 class App extends Vue {
 	get status() {
 		const store = useStore();

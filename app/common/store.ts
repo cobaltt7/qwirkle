@@ -23,6 +23,7 @@ function getUsername() {
 const useStore = defineStore("state", {
 	state: () => ({
 		username: getUsername(),
+		disconnected: false,
 		status: null as null | "joined" | "started" | "ended",
 		hand: [] as HeldTile[],
 		room: null as Room | null,

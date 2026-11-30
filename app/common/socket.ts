@@ -45,5 +45,24 @@ socket
 	.on("gameEnd", (endReason) => {
 		const state = useStore();
 		state.$patch({ endReason, status: "ended", deckLength: -1 });
+	})
+	.on("disconnect", () => {
+		const state = useStore();
+		state.disconnected = true;
+	})
+	.on("connect", () => {
+		const jwt = localStorage.getItem("auth");
+		if (!jwt) return;
+		socket.emit("reconnect", jwt, (room) => {
+			if (typeof room === "number") return alert(JoinError[room]);
+			const state = useStore();
+			state.disconnected = false;
+			state.status = room.started ? "started" : "joined";
+			state.room = room;
+			state.hand = room.hand;
+			state.board = room.board;
+			state.deckLength = room.deckLength;
+			state.lastMove = new Map();
+		});
 	});
 export default socket;
