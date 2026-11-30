@@ -9,7 +9,7 @@
 	</section>
 
 	<dialog ref="createRoomDialog">
-		<form method="dialog" @submit="createRoom">
+		<form method="dialog" @submit="createOrJoin">
 			<h3>Create a room</h3>
 			<input
 				name="username"
@@ -23,7 +23,7 @@
 	</dialog>
 
 	<dialog ref="joinRoomDialog">
-		<form method="dialog" @submit="joinRoom">
+		<form method="dialog" @submit="createOrJoin">
 			<h3>Join private room</h3>
 			<input name="room" placeholder="Room ID" required :value="defaultRoom" />
 			<input
@@ -42,6 +42,7 @@ import { Vue, Component, Ref, Hook, toNative } from "vue-facing-decorator";
 import { ROOM_PARAMETER, JoinError } from "../common/constants.js";
 import useStore from "./common/store.js";
 import socket from "./common/socket.js";
+import { Room } from "../common/types.js";
 
 @Component
 class Home extends Vue {
@@ -58,50 +59,31 @@ class Home extends Vue {
 		if (this.defaultRoom) this.joinRoomDialog.showModal();
 	}
 
-	joinRoom(event: SubmitEvent) {
-		if (!(event.target instanceof HTMLFormElement)) return;
-
-		const data = new FormData(event.target);
-		const username = data.get("username");
-		const roomId = data.get("room");
-		if (typeof roomId !== "string" || typeof username !== "string") return;
-
-		const jwt = localStorage.getItem("auth");
-		socket.emit(
-			"joinRoom",
-			roomId,
-			username === this.defaultUsername && jwt ? { jwt } : { username },
-			(response) => {
-				if (typeof response === "number") return alert(JoinError[response]);
-
-				const url = new URL(location.toString());
-				url.searchParams.set("roomId", response.id);
-
-				const state = useStore();
-				state.room = response;
-				state.status = "joined";
-			},
-		);
-	}
-
-	createRoom(event: SubmitEvent) {
+	createOrJoin(event: SubmitEvent) {
 		if (!(event.target instanceof HTMLFormElement)) return;
 
 		const data = new FormData(event.target);
 		const username = data.get("username");
 		if (typeof username !== "string") return;
 
-		socket.emit("createRoom", { username: username }, (jwt, room) => {
+		const roomId = data.get("room");
+		if (typeof roomId === "string")
+			socket.emit("joinRoom", roomId.toUpperCase(), username, handleJoin);
+		else socket.emit("createRoom", username, handleJoin);
+
+		function handleJoin(jwt: string, room: Room | JoinError) {
 			localStorage.setItem("auth", jwt);
-			if (!room) return alert("Error");
+			if (typeof room === "number") return alert(JoinError[room]);
 
 			const url = new URL(location.toString());
 			url.searchParams.set("roomId", room.id);
+			window.history.replaceState(undefined, "", url.toString());
 
 			const state = useStore();
 			state.room = room;
 			state.status = "joined";
-		});
+			state.username = username as string;
+		}
 	}
 }
 export default toNative(Home);

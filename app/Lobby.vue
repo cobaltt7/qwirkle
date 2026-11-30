@@ -1,5 +1,8 @@
 <template>
 	<PlayersList :players />
+	<div>
+		Game Code: <b>{{ roomId }}</b>
+	</div>
 	<button v-if="host === username" @click="startGame">Start Game</button>
 </template>
 <script lang="ts">
@@ -22,6 +25,10 @@ class Lobby extends Vue {
 	get players() {
 		const state = useStore();
 		return state.room?.players ?? {};
+	}
+	get roomId() {
+		const state = useStore();
+		return state.room?.id;
 	}
 
 	startGame() {

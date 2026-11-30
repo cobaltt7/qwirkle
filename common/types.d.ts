@@ -22,10 +22,10 @@ export interface ClientToServerEvents {
 	updateAvatar: (seed: string, callback: (response?: StartError) => void) => void;
 	joinRoom: (
 		roomId: string,
-		auth: { jwt: string } | JWTClaims,
-		callback: (response: JoinError | Room) => void,
+		username: string,
+		callback: (jwt: string, room: JoinError | Room) => void,
 	) => void;
-	createRoom: (roomData: JWTClaims, callback: { (jwt: string, room: Room): void }) => void;
+	createRoom: (username: string, callback: (jwt: string, room: JoinError | Room) => void) => void;
 	mounted: () => void;
 	startGame: (callback: (response: StartError) => void) => void;
 }

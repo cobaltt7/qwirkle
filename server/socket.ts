@@ -55,12 +55,8 @@ export default function connectIo(server: HTTPServer) {
 			if (room) socket.emit("playersUpdate", room.players);
 		}
 		socket
-			.on("createRoom", async (roomData, callback) => {
-				const jwt = await new SignJWT({ username: roomData.username } as JWTClaims)
-					.setProtectedHeader({ alg: "HS256" })
-					.setIssuedAt()
-					.sign(secret);
-				socket.data.username = roomData.username;
+			.on("createRoom", async (username, callback) => {
+				socket.data.username = username;
 
 				const roomId = generateRoomId();
 				if (rooms[roomId])
@@ -69,40 +65,41 @@ export default function connectIo(server: HTTPServer) {
 				const room: Room = {
 					deck,
 					board: {},
-					host: roomData.username,
+					host: username,
 					players: {},
 					started: false,
 					id: roomId,
 				};
 
-				room.players[roomData.username] = {
-					index: 0,
-					score: 0,
-					username: roomData.username,
-				};
+				room.players[username] = { index: 0, score: 0, username };
 				rooms[roomId] = room;
 
-				socket.join(roomId);
-				io.to(roomId).emit("playersUpdate", room.players);
+				const jwt = await new SignJWT({ username, roomId } satisfies JWTClaims)
+					.setProtectedHeader({ alg: "HS256" })
+					.setIssuedAt()
+					.sign(secret);
 
+				socket.join(roomId);
 				callback(jwt, room);
+				io.to(roomId).emit("playersUpdate", room.players);
 			})
-			.on("joinRoom", async (roomId, auth, callback) => {
-				const { username } =
-					"jwt" in auth ?
-						((await jwtVerify(auth.jwt, secret)).payload as JWTClaims)
-					:	auth;
+			.on("joinRoom", async (roomId, username, callback) => {
+				const jwt = await new SignJWT({ username, roomId } satisfies JWTClaims)
+					.setProtectedHeader({ alg: "HS256" })
+					.setIssuedAt()
+					.sign(secret);
 				socket.data.username = username;
 
 				const room = rooms[roomId];
-				if (!room) return callback(JoinError.UndefinedRoom);
+				if (!room) return callback(jwt, JoinError.UndefinedRoom);
 
-				if (room?.players[username]) return callback(JoinError.DuplicateUsername);
+				if (room?.players[username]) return callback(jwt, JoinError.DuplicateUsername);
 				room.players[username] = { index: 0, score: 0, username };
 
-				if (room.started) return callback(JoinError.AlreadyStarted);
+				if (room.started) return callback(jwt, JoinError.AlreadyStarted);
+
 				socket.join(roomId);
-				callback(room);
+				callback(jwt, room);
 				io.to(roomId).emit("playersUpdate", room.players);
 			})
 			.on("updateAvatar", (seed, callback) => {

@@ -392,6 +392,10 @@ describe("countTiles", () => {
 
 describe("generateRoomId", () => {
 	it("should be 8 characters long", () => expect(generateRoomId().length).toEqual(8));
+	it("should be uppercase", () => {
+		const roomId = generateRoomId();
+		expect(roomId).toEqual(roomId.toUpperCase());
+	});
 });
 
 describe("sortHand", () => {

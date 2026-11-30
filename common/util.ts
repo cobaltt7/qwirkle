@@ -12,7 +12,7 @@ import {
 	TileShape,
 } from "./constants.js";
 
-export type JWTClaims = { username: string };
+export type JWTClaims = { username: string; roomId: string };
 
 export function verifyTile(location: Location, board: Board): PlaceError | undefined {
 	const tile = board[location.y]?.[location.x];
@@ -143,7 +143,9 @@ export function generateRoomId() {
 	return (
 		Math.floor(Math.random() * power + dateSalt).toString(36)
 		+ Math.floor(Math.random() * power + dateSalt).toString(36)
-	).substring(0, 8);
+	)
+		.substring(0, 8)
+		.toUpperCase();
 }
 
 export function sortHand(hand: Tile[]) {
