@@ -14,8 +14,8 @@ header {
 	justify-content: center;
 	align-items: center;
 	width: 100%;
-	height: 100px;
-	font-size: 1.5em;
+	height: 75px;
+	font-size: 1.25em;
 }
 
 h1 {

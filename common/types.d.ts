@@ -11,27 +11,26 @@ import type {
 import { JWTClaims } from "./util.js";
 
 export interface ServerToClientEvents {
-	tilesPlaced: (tiles: PlacedTile[], deckLength: number) => void;
-	playersUpdate: (players: Players) => void;
-	gameStart: (hand: Tile[], deckLength: number) => void;
-	gameEnd: (reason: EndReason) => void;
+	tilesPlaced(tiles: PlacedTile[], deckLength: number): void;
+	playersUpdate(players: Players): void;
+	gameStart(hand: Tile[], deckLength: number): void;
+	gameEnd(reason: EndReason): void;
 }
 export interface ClientToServerEvents {
 	reconnect(
 		jwt: string,
 		callback: (response: JoinError | (Room & { deckLength: number; hand: Tile[] })) => void,
 	): void;	
-	exchangeTiles: (tiles: number[], callback: (hand: ExchangeError | Tile[]) => void) => void;
-	placeTiles: (tiles: PlacedTile[], callback: (hand: PlaceError | Tile[]) => void) => void;
-	updateAvatar: (seed: string, callback: (response?: StartError) => void) => void;
-	joinRoom: (
+	exchangeTiles(tiles: number[], callback: (hand: ExchangeError | Tile[]) => void): void;
+	placeTiles(tiles: PlacedTile[], callback: (hand: PlaceError | Tile[]) => void): void;
+	updateAvatar(seed: string, callback: (response?: StartError) => void): void;
+	joinRoom(
 		roomId: string,
 		username: string,
 		callback: (jwt: string, room: JoinError | Room) => void,
-	) => void;
-	createRoom: (username: string, callback: (jwt: string, room: JoinError | Room) => void) => void;
-	mounted: () => void;
-	startGame: (callback: (response: StartError) => void) => void;
+	): void;
+	createRoom(username: string, callback: (jwt: string, room: JoinError | Room) => void): void;
+	startGame(callback: (response?: StartError) => void): void;
 }
 export interface InterServerEvents {}
 export interface SocketData {

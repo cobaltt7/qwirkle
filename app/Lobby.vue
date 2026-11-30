@@ -32,7 +32,9 @@ class Lobby extends Vue {
 	}
 
 	startGame() {
-		socket.emit("startGame", (error) => alert(StartError[error]));
+		socket.emit("startGame", (error) => {
+			if (typeof error === "number") alert(StartError[error]);
+		});
 	}
 }
 export default toNative(Lobby);

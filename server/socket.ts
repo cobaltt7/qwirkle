@@ -149,8 +149,9 @@ export default function connectIo(server: HTTPServer) {
 				}
 
 				io.to(roomId).emit("playersUpdate", room.players);
+				callback();
 			})
-			.on("placeTiles", async (tiles, callback) => {
+			.on("placeTiles", (tiles, callback) => {
 				const roomId = [...socket.rooms.values()][1];
 				if (!roomId || !socket.data.username) return callback(PlaceError.NotInRoom);
 				const room = rooms[roomId];
@@ -203,7 +204,7 @@ export default function connectIo(server: HTTPServer) {
 				callback((hands[socket.data.username] = sortHand(hand)));
 				if (!hand.length) io.to(roomId).emit("gameEnd", EndReason.NoTiles);
 			})
-			.on("exchangeTiles", async (indexes, callback) => {
+			.on("exchangeTiles", (indexes, callback) => {
 				const roomId = [...socket.rooms.values()][1];
 				if (!roomId || !socket.data.username) return callback(ExchangeError.NotInRoom);
 				const room = rooms[roomId];
