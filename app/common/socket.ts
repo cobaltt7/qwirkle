@@ -5,8 +5,10 @@ import io from "socket.io-client";
 
 import useStore from "./store.js";
 import { getCurrentTurn } from "../../common/util.js";
+import { JoinError } from "../../common/constants.js";
 
-const audio = new Audio("/assets/bell.mp3");
+const chime = new Audio("/assets/chime.mp3");
+const beep = new Audio("/assets/beep.mp3");
 
 const socket: Socket<ServerToClientEvents, ClientToServerEvents> = io({ autoConnect: false });
 socket
@@ -18,9 +20,17 @@ socket
 		const state = useStore();
 		if (!state.room) return;
 
+		const oldPlayers = Object.keys(state.room.players).length;
+		const newPlayers = Object.keys(players).length;
+
 		state.room.players = players;
-		if (state.status === "joined" || state.username === getCurrentTurn(players))
-			await audio.play();
+
+		if (
+			oldPlayers > newPlayers
+			|| (state.status === "started" && state.username === getCurrentTurn(players))
+		)
+			await chime.play();
+		else if (newPlayers < oldPlayers) await beep.play();
 	})
 	.on("tilesPlaced", (tiles, deckLength) => {
 		const state = useStore();
