@@ -20,7 +20,7 @@ export interface ClientToServerEvents {
 	reconnect(
 		jwt: string,
 		callback: (response: JoinError | (Room & { deckLength: number; hand: Tile[] })) => void,
-	): void;	
+	): void;
 	exchangeTiles(tiles: number[], callback: (hand: ExchangeError | Tile[]) => void): void;
 	placeTiles(tiles: PlacedTile[], callback: (hand: PlaceError | Tile[]) => void): void;
 	updateAvatar(seed: string, callback: (response?: StartError) => void): void;
