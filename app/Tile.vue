@@ -1,5 +1,9 @@
 <template>
-	<div class="tile" @click="tilePlaced" :class="{ temporary: tile?.temporary, last }">
+	<div
+		class="tile"
+		@click="tilePlaced"
+		:class="{ temporary: tile?.temporary, last, qwirkle: tile?.qwirkle }"
+	>
 		<div class="background" v-if="tile">
 			<div
 				class="shape"
@@ -105,25 +109,66 @@ export default toNative(Tile);
 	height: 100%;
 }
 
-.temporary .background {
-	background-color: #594f52;
-}
-
-.last .background {
-	z-index: 2;
-}
-
 .shape {
 	height: 100%;
 }
 
-.tile.last::before {
+.qwirkle {
+	animation: 2s qwirkle;
+}
+
+.temporary .background {
+	background-color: #594f52;
+}
+
+.qwirkle .background {
+	z-index: 2;
+}
+
+.last .background {
+	z-index: 5;
+}
+
+.last::before,
+.qwirkle::before {
 	position: absolute;
-	z-index: 1;
-	box-shadow: 0 0 0 5px dimgrey;
-	/* box-shadow: 0 0 20px 0 black; */
 	width: 100%;
 	height: 100%;
 	content: "";
+}
+
+.qwirkle::before {
+	z-index: 1;
+	box-shadow: 0 0 20px 15px yellow;
+}
+
+.last::before {
+	z-index: 4;
+	box-shadow: 0 0 0 5px dimgrey;
+}
+
+.last.qwirkle::before {
+	z-index: 3;
+	box-shadow:
+		0 0 0 5px dimgrey,
+		0 0 20px 15px yellow;
+}
+
+@keyframes qwirkle {
+	0%,
+	100% {
+	}
+
+	20%,
+	60% {
+		rotate: 10deg;
+		scale: 1.1;
+	}
+
+	40%,
+	80% {
+		rotate: -10deg;
+		scale: 1.1;
+	}
 }
 </style>

@@ -65,6 +65,24 @@ const useStore = defineStore("state", {
 			return calculatePoints(this.placedTiles, this.board) + GO_OUT_BONUS * +this.endingGame;
 		},
 	},
+	actions: {
+		resetBoard() {
+			for (const index in this.board) {
+				if (!this.board.hasOwnProperty(index)) continue;
+
+				const row = this.board[index];
+				if (!row) continue;
+
+				const filtered = Object.entries(row)
+					.filter(([, tile]) => !tile.temporary)
+					.map(([index, tile]) => [index, { ...tile, qwirkle: false }]);
+				this.board[index] = Object.fromEntries(filtered);
+			}
+
+			this.selectedTile = -1;
+			this.hand = this.hand.map((tile) => ({ ...tile, placed: undefined }));
+		},
+	},
 });
 
 export default useStore;

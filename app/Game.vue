@@ -98,24 +98,11 @@ class Game extends Vue {
 		socket.emit("placeTiles", tiles, (response) => {
 			if (typeof response === "number") alert(PlaceError[response]);
 			else state.hand = response;
-
-			this.reset();
 		});
 	}
 	reset() {
 		const state = useStore();
-		for (const index in state.board) {
-			if (!state.board.hasOwnProperty(index)) continue;
-
-			const row = state.board[index];
-			if (!row) continue;
-
-			const filtered = Object.entries(row).filter(([, tile]) => !tile.temporary);
-			state.board[index] = Object.fromEntries(filtered);
-		}
-
-		state.selectedTile = -1;
-		state.hand = this.hand.map((tile) => ({ ...tile, placed: undefined }));
+		state.resetBoard();
 	}
 }
 export default toNative(Game);

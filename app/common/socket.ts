@@ -4,8 +4,8 @@ import type { ClientToServerEvents, ServerToClientEvents } from "../../common/ty
 import io from "socket.io-client";
 
 import useStore from "./store.js";
-import { getCurrentTurn } from "../../common/util.js";
-import { JoinError } from "../../common/constants.js";
+import { getCurrentTurn, getNeighborhoods } from "../../common/util.js";
+import { JoinError, QWIRKLE_LENGTH } from "../../common/constants.js";
 
 const chime = new Audio("/assets/chime.mp3");
 const beep = new Audio("/assets/beep.mp3");
@@ -34,13 +34,23 @@ socket
 	})
 	.on("tilesPlaced", (tiles, deckLength) => {
 		const state = useStore();
+		state.resetBoard();
+		state.deckLength = deckLength;
+
 		const lastMove = new Map<number, Set<number>>();
 		for (const tile of tiles) {
 			(state.board[tile.y] ??= {})[tile.x] = tile;
 			lastMove.getOrInsert(tile.y, new Set()).add(tile.x);
 		}
 		state.lastMove = lastMove;
-		state.deckLength = deckLength;
+
+		const qwirkles = getNeighborhoods(tiles, state.board)
+			.filter((line) => line.length === QWIRKLE_LENGTH)
+			.flat();
+		for (const tile of qwirkles) {
+			if (state.board[tile.y] && state.board[tile.y]![tile.x])
+				state.board[tile.y]![tile.x] = { ...state.board[tile.y]![tile.x]!, qwirkle: true };
+		}
 	})
 	.on("gameEnd", (endReason) => {
 		const state = useStore();

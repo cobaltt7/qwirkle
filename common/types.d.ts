@@ -50,6 +50,7 @@ export interface HeldTile extends Tile {
 }
 export interface PlacedTile extends Tile, Location {
 	temporary?: boolean;
+	qwirkle?: boolean;
 }
 
 export type Room = {

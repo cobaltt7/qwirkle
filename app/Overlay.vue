@@ -55,7 +55,7 @@ h1 {
 }
 
 .fade-out {
-	animation: fade-out 3s ease forwards;
+	animation: fade-out 3s ease-out forwards;
 }
 
 @keyframes fade-out {

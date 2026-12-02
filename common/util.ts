@@ -67,7 +67,7 @@ export function calculatePoints(tiles: Location[], board: Board) {
 	);
 	return Math.max(score, tiles.length);
 }
-function getNeighborhoods(tiles: Location[], board: Board) {
+export function getNeighborhoods(tiles: Location[], board: Board) {
 	return tiles
 		.map((tile) => {
 			const { column, row } = getNeighborhood(tile, board);
