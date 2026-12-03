@@ -67,6 +67,7 @@ form > :not(.hand) {
 }
 
 .hand {
+	margin: 20px;
 	height: 80px;
 }
 </style>

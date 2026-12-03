@@ -35,6 +35,8 @@ export default toNative(App);
 </script>
 <style scoped>
 main {
+	display: flex;
+	flex-direction: column;
 	padding-top: 20px;
 }
 </style>

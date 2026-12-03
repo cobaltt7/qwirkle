@@ -1,5 +1,5 @@
 <template>
-	<div :class="{ active }">
+	<div class="player" :class="{ active }">
 		<img :src="avatar" :alt="`${player.username}'s avatar`" @click="nextAvatar" />
 		<p>
 			{{ player.username }} <span class="score" v-if="scores">{{ player.score }}</span>
@@ -49,7 +49,7 @@ class PlayerCard extends Vue {
 export default toNative(PlayerCard);
 </script>
 <style scoped>
-div {
+.player {
 	display: flex;
 	flex-direction: column;
 	flex-wrap: nowrap;

@@ -94,16 +94,18 @@ export default toNative(Tile);
 .tile {
 	display: inline-block;
 	position: relative;
-	cursor: pointer;
 	aspect-ratio: 1;
 	height: calc(100px * var(--scale));
+}
+
+.tile:not(:has(> .background)) {
+	cursor: pointer;
 }
 
 .background {
 	display: inline-block;
 	position: relative;
 	z-index: 0;
-	cursor: var(--cursor);
 	background-color: #231f20;
 	width: 100%;
 	height: 100%;

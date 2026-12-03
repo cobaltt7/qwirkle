@@ -85,7 +85,7 @@ class Game extends Vue {
 	selectTile(index: number) {
 		const state = useStore();
 		const tile = this.hand[index];
-		if (tile && !tile?.placed) state.selectedTile = index;
+		if (tile && !tile.placed) state.selectedTile = state.selectedTile === index ? -1 : index;
 	}
 	place() {
 		const state = useStore();

@@ -50,7 +50,6 @@ export default toNative(Hand);
 .background {
 	display: inline-block;
 	position: relative;
-	cursor: var(--cursor);
 	margin: 0 5px;
 	border: none;
 	background-color: #231f20;
@@ -58,6 +57,7 @@ export default toNative(Hand);
 	width: 100px;
 	height: 100px;
 }
+
 .shape {
 	position: absolute;
 	inset: 0;
@@ -67,10 +67,10 @@ export default toNative(Hand);
 
 .placed {
 	filter: contrast(0.5);
+	cursor: not-allowed;
 }
 
 .selected {
-	cursor: not-allowed;
 	margin: 0 15px;
 	box-shadow: 0 0 10px 0 #000000;
 	width: 80px;

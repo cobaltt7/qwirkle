@@ -11,8 +11,12 @@
 			</div>
 		</div>
 		<div class="zoom">
-			<button :disabled="scale === SCALE_BOUNDS[1]" @click="zoomIn"><span>+</span></button>
-			<button :disabled="scale === SCALE_BOUNDS[0]" @click="zoomOut"><span>-</span></button>
+			<button :disabled="scale === SCALE_BOUNDS[1]" @click="zoomIn">
+				<span>+</span>
+			</button>
+			<button :disabled="scale === SCALE_BOUNDS[0]" @click="zoomOut">
+				<span>-</span>
+			</button>
 		</div>
 	</section>
 </template>
