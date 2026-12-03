@@ -1,9 +1,11 @@
 <template>
 	<PlayersList :players />
-	<div>
-		Game Code: <b>{{ roomId }}</b>
-	</div>
-	<button v-if="host === username" @click="startGame">Start Game</button>
+	<section class="content">
+		<p>
+			Game Code: <code>{{ roomId }}</code>
+		</p>
+		<button v-if="host === username" @click="startGame">Start Game</button>
+	</section>
 </template>
 <script lang="ts">
 import { Vue, Component, toNative } from "vue-facing-decorator";
@@ -39,4 +41,23 @@ class Lobby extends Vue {
 }
 export default toNative(Lobby);
 </script>
-<style scoped></style>
+<style scoped>
+code {
+	border: 1px solid #333;
+	border-radius: 5px;
+	background-color: #ccc;
+	padding: 2px;
+	color: #000;
+	font-weight: bolder;
+	font-size: 1.25em;
+}
+
+.content {
+	margin: auto;
+	width: 70%;
+}
+
+.content > * {
+	width: 100%;
+}
+</style>
