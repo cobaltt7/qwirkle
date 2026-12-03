@@ -21,17 +21,24 @@ export default async function avatar(
 		dicebearConfig
 	}&${new URLSearchParams({ seed })}`;
 
-	const upstream = await fetch(remoteUrl, { signal: AbortSignal.timeout(5000) });
+	const upstream = await fetch(remoteUrl, { signal: AbortSignal.timeout(5000) }).catch(
+		(error) => ({ ok: false, text: () => error }) as const,
+	);
 
 	if (!upstream.ok) {
-		response.writeHead(502).end(`Image service error:\n${await upstream.text()}`);
-		return true;
+		const error = await upstream.text();
+		response
+			.writeHead(503)
+			.setHeader("Content-Type", "text/plain")
+			.end(`Could not retrieve image:\n${error}`);
+		throw new Error(error);
 	}
 
 	const contentType = upstream.headers.get("content-type") ?? "";
 	if (!contentType.toLowerCase().includes("image/svg+xml")) {
-		response.writeHead(502).end(`Unexpected image type: ${contentType}`);
-		return true;
+		const error = `Unexpected image type received: ${contentType}`;
+		response.writeHead(502).setHeader("Content-Type", "text/plain").end(error);
+		throw new Error(error);
 	}
 
 	response.writeHead(200, {

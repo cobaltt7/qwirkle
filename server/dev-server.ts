@@ -24,15 +24,13 @@ const vite = await createViteServer({
 	mode: "development",
 });
 export default http.createServer(async (request, response) => {
+	if (request.url === "/main.ts") request.url = "/app/main.ts";
+	else if (await avatar(request.url, response)) return;
 	try {
-		if (request.url === "/main.ts") request.url = "/app/main.ts";
-		else if (await avatar(request.url, response)) return;
 		vite.middlewares(request, response, serveHtml(request, response));
 	} catch (error) {
-		response
-			.writeHead(500)
-			.setHeader("Content-Type", "text/json")
-			.end(JSON.stringify(error, undefined, "\t"));
+		// TODO: don't send error if a response has already been sent
+		response.writeHead(500).setHeader("Content-Type", "text/plain").end(error);
 		throw error;
 	}
 });
