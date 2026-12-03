@@ -16,7 +16,7 @@
 </template>
 <script lang="ts">
 import { Prop, Vue, Component, toNative } from "vue-facing-decorator";
-import { getCurrentTurn, tilesInLine } from "../common/util.js";
+import { tilesInLine } from "../common/util.js";
 import type { PlacedTile } from "../common/types.js";
 import { verifyTile } from "../common/util.js";
 import { PlaceError } from "../common/constants.js";
@@ -62,9 +62,6 @@ class Tile extends Vue {
 		if (board[this.y]?.[this.x]) return alert(PlaceError[PlaceError.AlreadyPlaced]);
 
 		if (!state.room) return alert(PlaceError[PlaceError.NotInRoom]);
-
-		const currentTurn = getCurrentTurn(state.room?.players);
-		if (state.username !== currentTurn) return alert(PlaceError[PlaceError.NotYourTurn]);
 
 		const tile: PlacedTile = { ...heldTile, x: this.x, y: this.y, temporary: true };
 		(board[tile.y] ??= {})[tile.x] = { ...tile };

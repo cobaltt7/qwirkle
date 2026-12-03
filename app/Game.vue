@@ -18,11 +18,13 @@
 				<b>{{ workingScore }}</b> points <i v-if="endingGame"><br />Will end game</i>
 			</p>
 			<button @click="reset" type="button">Reset Hand</button>
-			<button @click="place" type="button">Place Tiles</button>
+
+			<button v-if="currentTurn" @click="place" type="button">Place Tiles</button>
+			<button v-else disabled type="button">Not Your Turn</button>
 		</template>
-		<template v-else>
-			<button @click="exchange.$el.showModal()" type="button">Exchange Tiles</button>
-		</template>
+		<button v-else-if="currentTurn" @click="exchange.$el.showModal()" type="button">
+			Exchange Tiles
+		</button>
 	</Hand>
 
 	<div
@@ -45,6 +47,7 @@ import ExchangeTiles from "./ExchangeTiles.vue";
 import Hand from "./Hand.vue";
 import { HeldTile } from "../common/types";
 import Board from "./Board.vue";
+import { getCurrentTurn } from "../common/util.ts";
 
 @Component({ components: { Board, ExchangeTiles, Hand, PlayersList, Tile } })
 class Game extends Vue {
@@ -78,6 +81,10 @@ class Game extends Vue {
 	}
 	get deckPercentage() {
 		return this.deckLength / FULL_DECK_SIZE;
+	}
+	get currentTurn() {
+		const state = useStore();
+		return state.room && state.username === getCurrentTurn(state.room.players);
 	}
 
 	@Ref readonly exchange!: InstanceType<typeof ExchangeTiles>;
