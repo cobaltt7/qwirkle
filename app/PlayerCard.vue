@@ -3,7 +3,7 @@
 		<img :src="avatar" :alt="`${player.username}'s avatar`" @click="nextAvatar" />
 		<p>
 			{{ player.username }} <span class="score" v-if="scores">{{ player.score }}</span>
-			<span v-if="deckLength === 0">
+			<span class="tiles-wrapper" v-if="deckLength === 0">
 				-
 				<span class="tiles">
 					{{ player.tiles }} {{ player.tiles === 1 ? "tile" : "tiles" }} left
@@ -75,6 +75,7 @@ img {
 
 p {
 	margin: 0;
+	text-align: center;
 }
 
 .score {
@@ -91,5 +92,8 @@ p {
 	border-radius: 5px;
 	background: orangered;
 	padding: 0 5px;
+}
+.tiles-wrapper {
+	white-space: nowrap;
 }
 </style>
