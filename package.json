@@ -42,7 +42,7 @@
 		"typescript": "6.0.3",
 		"vite": "4.5.14",
 		"vitest": "0.29.7",
-		"vue-tsc": "3.3.14"
+		"vue-tsc": "3.4.0"
 	},
 	"engines": {
 		"node": "^20.20.2",
