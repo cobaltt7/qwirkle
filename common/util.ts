@@ -136,18 +136,6 @@ function count(tiles: Tile[], key: "color" | "shape") {
 	return largestFound + (largestFound === QWIRKLE_LENGTH ? QWIRKLE_BONUS : 0);
 }
 
-export function generateRoomId() {
-	const factor = 6;
-	const power = 10 ** factor;
-	const dateSalt = Date.now() % power;
-	return (
-		Math.floor(Math.random() * power + dateSalt).toString(36)
-		+ Math.floor(Math.random() * power + dateSalt).toString(36)
-	)
-		.substring(0, 8)
-		.toUpperCase();
-}
-
 export function sortHand(hand: Tile[]) {
 	return hand.sort(
 		(one, two) =>

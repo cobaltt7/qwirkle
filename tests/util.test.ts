@@ -7,7 +7,6 @@ import {
 	countTiles,
 	generateDeck,
 	generateHand,
-	generateRoomId,
 	getCurrentTurn,
 	getRandomTile,
 	sortHand,
@@ -388,14 +387,6 @@ describe("countTiles", () => {
 				{ color: "blue", shape: "triangle" },
 			]),
 		).toEqual(12));
-});
-
-describe("generateRoomId", () => {
-	it("should be 8 characters long", () => expect(generateRoomId().length).toEqual(8));
-	it("should be uppercase", () => {
-		const roomId = generateRoomId();
-		expect(roomId).toEqual(roomId.toUpperCase());
-	});
 });
 
 describe("sortHand", () => {

@@ -26,7 +26,6 @@ import {
 	countTiles,
 	generateDeck,
 	generateHand,
-	generateRoomId,
 	getCurrentTurn,
 	getRandomTile,
 	sortHand,
@@ -282,4 +281,13 @@ export default function connectIo(server: HTTPServer) {
 				io.to(roomId).emit("playersUpdate", room.players);
 			});
 	});
+}
+
+function generateRoomId(): string {
+	const alphabet = "23456789".repeat(2) + "ACEFGHJKLPQRTXYZ";
+	const id = Array.from(
+		{ length: 6 },
+		() => alphabet[Math.floor(Math.random() * alphabet.length)],
+	).join("");
+	return rooms[id] ? generateRoomId() : id;
 }
