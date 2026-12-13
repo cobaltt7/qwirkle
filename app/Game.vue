@@ -40,7 +40,7 @@
 	<ExchangeTiles ref="exchange" />
 </template>
 <script lang="ts">
-import { Vue, Component, Ref, toNative } from "vue-facing-decorator";
+import { Vue, Component, Ref, toNative, Hook } from "vue-facing-decorator";
 import Tile from "./Tile.vue";
 import useStore from "./common/store.js";
 import { FULL_DECK_SIZE, PlaceError } from "../common/constants.js";
@@ -114,6 +114,35 @@ class Game extends Vue {
 	reset() {
 		const state = useStore();
 		state.resetBoard();
+	}
+
+	@Hook mounted() {
+		window.addEventListener("keydown", this.keybinds);
+	}
+	@Hook unmounted() {
+		window.removeEventListener("keydown", this.keybinds);
+	}
+	keybinds(event: KeyboardEvent) {
+		if (event.repeat) return;
+		if (document.querySelector("dialog[open]")) return;
+		if (
+			event.target instanceof HTMLElement
+			&& (event.target.matches("input, textarea, select") || event.target.isContentEditable)
+		)
+			return;
+
+		if (/^[1-6]$/.test(event.key)) this.selectTile(Number(event.key));
+		else if (event.key === "Escape") this.reset();
+		else if (
+			event.key === "Enter"
+			&& !(event.target instanceof HTMLElement && event.target.matches("button, a[href]"))
+		) {
+			const count = this.hand.filter((tile) => tile.placed).length;
+			const message = `Place ${count} ${count === 1 ? "tile" : "tiles"} for ${
+				this.workingScore
+			} ${this.workingScore === 1 ? "point" : "points"}?`;
+			if (count && confirm(message)) this.place();
+		}
 	}
 }
 export default toNative(Game);
