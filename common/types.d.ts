@@ -79,3 +79,5 @@ export type Player = {
 	disconnected?: boolean;
 };
 export type Players = Record<string, Player>;
+
+export type JWTClaims = { username: string; roomId: string };

@@ -216,6 +216,29 @@ describe("tilesInLine", () => {
 });
 
 describe("calculatePoints", () => {
+	it("should count all tiles on the first move", () => {
+		const board: Board = {};
+
+		const tiles: PlacedTile[] = [
+			{ color: "yellow", shape: "clover", y: -1, x: -1, temporary: true },
+			{ color: "yellow", shape: "square", y: -1, x: 0, temporary: true },
+			{ color: "yellow", shape: "star", y: -1, x: 1, temporary: true },
+		];
+		tiles.forEach((tile) => ((board[tile.y] ??= {})[tile.x] = tile));
+
+		expect(calculatePoints(tiles, board)).toEqual(3);
+	});
+
+	it("should count a lone first tile", () => {
+		const board: Board = {};
+
+		const tiles: PlacedTile[] = [
+			{ color: "yellow", shape: "square", y: 0, x: 0, temporary: true },
+		];
+		tiles.forEach((tile) => ((board[tile.y] ??= {})[tile.x] = tile));
+
+		expect(calculatePoints(tiles, board)).toEqual(1);
+	});
 	it("should count the tiles when extending a line", () => {
 		const board: Board = { [0]: { [0]: { color: "red", shape: "square", x: 0, y: 0 } } };
 
@@ -310,6 +333,18 @@ describe("calculatePoints", () => {
 		tiles.forEach((tile) => ((board[tile.y] ??= {})[tile.x] = tile));
 
 		expect(calculatePoints(tiles, board)).toEqual(14);
+	});
+
+	it("should not give points for not playing anything", () => {
+		const board: Board = {
+			[0]: { [0]: { color: "purple", shape: "triangle", x: 0, y: 0 } },
+			[1]: { [0]: { color: "purple", shape: "square", x: 0, y: 1 } },
+		};
+
+		const tiles: PlacedTile[] = [];
+		tiles.forEach((tile) => ((board[tile.y] ??= {})[tile.x] = tile));
+
+		expect(calculatePoints(tiles, board)).toEqual(0);
 	});
 });
 

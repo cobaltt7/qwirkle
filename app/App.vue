@@ -23,8 +23,8 @@ import Overlay from "./Overlay.vue";
 @Component({ components: { Game, Home, Leaderboard, Lobby, Overlay, TitleBar } })
 class App extends Vue {
 	get status() {
-		const store = useStore();
-		return store.status;
+		const state = useStore();
+		return state.status;
 	}
 
 	@Hook mounted() {

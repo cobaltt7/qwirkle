@@ -4,7 +4,7 @@ import type { ClientToServerEvents, ServerToClientEvents } from "../../common/ty
 import io from "socket.io-client";
 
 import useStore from "./store.js";
-import { getCurrentTurn, getNeighborhoods } from "../../common/util.js";
+import { getCurrentTurn, getNeighborhood } from "../../common/util.js";
 import { JoinError, QWIRKLE_LENGTH } from "../../common/constants.js";
 
 const chime = new Audio("/assets/chime.mp3");
@@ -46,7 +46,7 @@ socket
 		}
 		state.lastMove = lastMove;
 
-		const qwirkles = getNeighborhoods(tiles, state.board)
+		const qwirkles = getNeighborhood(tiles, state.board)
 			.filter((line) => line.length === QWIRKLE_LENGTH)
 			.flat();
 		for (const tile of qwirkles) {

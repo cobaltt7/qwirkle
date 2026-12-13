@@ -12,23 +12,21 @@ import {
 	TileShape,
 } from "./constants.js";
 
-export type JWTClaims = { username: string; roomId: string };
-
 export function verifyTile(location: Location, board: Board): PlaceError | undefined {
 	const tile = board[location.y]?.[location.x];
 	if (!tile) return PlaceError.UnknownTile;
 
-	const neighborhood = getNeighborhood(tile, board);
+	const { row, column } = getNeighbors(tile, board);
 	if (
-		neighborhood.row.length < 2
-		&& neighborhood.column.length < 2
-		&& Object.values(board).map(Object.values).flat().length != 1
+		row.length < 2
+		&& column.length < 2
+		&& Object.values(board).flatMap(Object.values).length !== 1
 	)
 		return PlaceError.NoNeighbors;
 
-	const rowResult = verifyLine(neighborhood.row);
+	const rowResult = verifyLine(row);
 	if (rowResult) return PlaceError[`${rowResult}RowItems`];
-	const columnResult = verifyLine(neighborhood.column);
+	const columnResult = verifyLine(column);
 	if (columnResult) return PlaceError[`${columnResult}ColumnItems`];
 }
 function verifyLine(line: PlacedTile[]) {
@@ -36,101 +34,84 @@ function verifyLine(line: PlacedTile[]) {
 	const isSameShape = line.every((tile) => tile.shape === line[0]?.shape);
 	if (!(isSameColor || isSameShape)) return "Inconsistent";
 
-	return (
-		line.some((tile, index) => {
-			const key = isSameColor ? tile.shape : tile.color;
-			return (
-				line.findIndex((item) => item[isSameColor ? "shape" : "color"] === key) !== index
-			);
-		}) && "Duplicate"
-	);
+	const key = isSameColor ? "shape" : "color";
+	return new Set(line.map((tile) => tile[key])).size < line.length && "Duplicate";
 }
 
 export function tilesInLine(tiles: Location[], board: Board) {
 	if (!tiles[0]) return true;
-	const neighborhood = getNeighborhood(tiles[0], board);
+	const neighbors = getNeighbors(tiles[0], board);
+
+	const firstRow = neighbors.row[0];
+	const firstColumn = neighbors.column[0];
+	if (!firstRow || !firstColumn) return false;
+	const lastRow = neighbors.row.at(-1) ?? firstRow;
+	const lastColumn = neighbors.column.at(-1) ?? firstColumn;
 
 	return (
-		tiles.every((tile) =>
-			neighborhood.row.find((found) => found.x === tile.x && found.y === tile.y),
-		)
-		|| tiles.every((tile) =>
-			neighborhood.column.find((found) => found.x === tile.x && found.y === tile.y),
+		tiles.every((tile) => tile.y === firstRow.y && tile.x >= firstRow.x && tile.x <= lastRow.x)
+		|| tiles.every(
+			(tile) => tile.x === firstColumn.x && tile.y >= firstColumn.y && tile.y <= lastColumn.y,
 		)
 	);
 }
 
 export function calculatePoints(tiles: Location[], board: Board) {
-	const score = getNeighborhoods(tiles, board).reduce(
+	return calculateNeighborhoodPoints(getNeighborhood(tiles, board));
+}
+
+export function calculateNeighborhoodPoints(neighborhood: PlacedTile[][]) {
+	const score = neighborhood.reduce(
 		(acc, { length }) => acc + length + (length === QWIRKLE_LENGTH ? QWIRKLE_BONUS : 0),
 		0,
 	);
-	return Math.max(score, tiles.length);
+	return score;
 }
-export function getNeighborhoods(tiles: Location[], board: Board) {
-	return tiles
-		.map((tile) => {
-			const { column, row } = getNeighborhood(tile, board);
-			return [column, row];
-		})
-		.flat()
-		.filter(
-			(line, index, lines) =>
-				line.length > 1
-				&& lines.findIndex(
-					(foundLine) => foundLine[0] === line[0] && foundLine.at(-1) === line.at(-1),
-				) === index,
-		);
-}
-function getNeighborhood(location: Location, board: Board) {
-	let left = board[location.y]?.[location.x - 1],
-		right = board[location.y]?.[location.x + 1],
-		top = board[location.y - 1]?.[location.x],
-		bottom = board[location.y + 1]?.[location.x];
-	const tile = board[location.y]?.[location.x];
 
+export function getNeighborhood(tiles: Location[], board: Board) {
+	const rows = new Map<PlacedTile, PlacedTile[]>();
+	const columns = new Map<PlacedTile, PlacedTile[]>();
+
+	for (const tile of tiles) {
+		const { row, column } = getNeighbors(tile, board);
+		if (row[1]) rows.set(row[1], row);
+		if (column[1]) columns.set(column[1], column);
+	}
+
+	const lines = [...rows.values(), ...columns.values()];
+	return lines.length ? lines : tiles.map((tile) => [board[tile.y]![tile.x]!]);
+}
+function getNeighbors(location: Location, board: Board) {
+	const tile = board[location.y]?.[location.x];
+	let left = tile,
+		right = tile,
+		top = tile,
+		bottom = tile;
 	if (!tile) throw new ReferenceError("No tile at specified location");
 
-	const neighborhood: { row: PlacedTile[]; column: PlacedTile[] } = { row: [], column: [] };
+	const neighbors = { row: [tile], column: [tile] };
 
-	if (left)
-		do neighborhood.row.unshift(left);
-		while ((left = board[location.y]?.[left.x - 1]));
-	neighborhood.row.push(tile);
-	if (right)
-		do neighborhood.row.push(right);
-		while ((right = board[location.y]?.[right.x + 1]));
+	while (left && (left = board[location.y]?.[left.x - 1])) neighbors.row.unshift(left);
+	while (right && (right = board[location.y]?.[right.x + 1])) neighbors.row.push(right);
 
-	if (top)
-		do neighborhood.column.unshift(top);
-		while ((top = board[top.y - 1]?.[location.x]));
-	neighborhood.column.push(tile);
-	if (bottom)
-		do neighborhood.column.push(bottom);
-		while ((bottom = board[bottom.y + 1]?.[location.x]));
+	while (top && (top = board[top.y - 1]?.[location.x])) neighbors.column.unshift(top);
+	while (bottom && (bottom = board[bottom.y + 1]?.[location.x])) neighbors.column.push(bottom);
 
-	return neighborhood;
+	return neighbors;
 }
 
 export function countTiles(tiles: Tile[]) {
-	return Math.max(count(tiles, "color"), count(tiles, "shape"));
-}
-function count(tiles: Tile[], key: "color" | "shape") {
 	const counts: Partial<Record<TileColor | TileShape, number>> = {};
+	const seen = new Set<string>();
 	let largestFound = 0;
 
-	for (const tile of tiles.filter(
-		(tile, index) =>
-			tiles.findIndex(
-				(foundTile) => foundTile.color === tile.color && foundTile.shape === tile.shape,
-			) === index,
-	)) {
-		const value = tile[key];
+	for (const { color, shape } of tiles) {
+		if (seen.has(`${color},${shape}`)) continue;
+		seen.add(`${color},${shape}`);
 
-		const count = (counts[value] ?? 0) + 1;
-		if (count > largestFound) largestFound = count;
-
-		counts[value] = count;
+		counts[color] = (counts[color] ?? 0) + 1;
+		counts[shape] = (counts[shape] ?? 0) + 1;
+		largestFound = Math.max(largestFound, counts[color] ?? 0, counts[shape] ?? 0);
 	}
 
 	return largestFound + (largestFound === QWIRKLE_LENGTH ? QWIRKLE_BONUS : 0);

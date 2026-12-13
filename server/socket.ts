@@ -7,9 +7,8 @@ import type {
 	ServerToClientEvents,
 	SocketData,
 	Tile,
+	JWTClaims,
 } from "../common/types.js";
-import type { JWTClaims } from "../common/util.js";
-
 import { jwtVerify, SignJWT } from "jose-node-esm-runtime";
 import { Server as SocketServer } from "socket.io";
 
@@ -19,14 +18,16 @@ import {
 	GO_OUT_BONUS,
 	JoinError,
 	PlaceError,
+	QWIRKLE_LENGTH,
 	StartError,
 } from "../common/constants.js";
 import {
-	calculatePoints,
+	calculateNeighborhoodPoints,
 	countTiles,
 	generateDeck,
 	generateHand,
 	getCurrentTurn,
+	getNeighborhood,
 	getRandomTile,
 	sortHand,
 	tilesInLine,
@@ -200,12 +201,12 @@ export default function connectIo(server: HTTPServer) {
 				room.board = board;
 				room.deck = deck;
 				const player = room.players[socket.data.username];
+				const neighborhood = getNeighborhood(tiles, board);
+				const points =
+					calculateNeighborhoodPoints(neighborhood) + GO_OUT_BONUS * +!hand.length;
 				room.players[socket.data.username] = {
 					index: (player?.index ?? 0) + Object.keys(room.players).length,
-					score:
-						(player?.score ?? 0)
-						+ calculatePoints(tiles, board)
-						+ GO_OUT_BONUS * +!hand.length,
+					score: (player?.score ?? 0) + points,
 					tiles: hand.length,
 					username: socket.data.username,
 					seed: player?.seed,

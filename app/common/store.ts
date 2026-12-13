@@ -1,8 +1,8 @@
 import { defineStore } from "pinia";
 
 import { EndReason, FULL_DECK_SIZE, GO_OUT_BONUS } from "../../common/constants.js";
-import { Board, HeldTile, PlacedTile, PublicRoom } from "../../common/types";
-import { calculatePoints, JWTClaims } from "../../common/util.js";
+import { Board, JWTClaims, HeldTile, PlacedTile, PublicRoom } from "../../common/types";
+import { calculatePoints } from "../../common/util.js";
 
 function getUsername() {
 	try {
