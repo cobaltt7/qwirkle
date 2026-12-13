@@ -70,7 +70,12 @@ export default toNative(Chat);
 	overflow-anchor: auto;
 }
 
-.message.system {
+.system {
 	font-style: italic;
+}
+
+.system img {
+	transform: skew(-10deg);
+	margin: 0 -2px 0 2px;
 }
 </style>
