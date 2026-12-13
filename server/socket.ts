@@ -37,7 +37,6 @@ const secret = new TextEncoder().encode(process.env.JWT_SECRET);
 
 const fullDeck = generateDeck();
 const rooms: Rooms = {};
-const hands: Record<string, Tile[]> = {};
 
 export default function connectIo(server: HTTPServer) {
 	const io = new SocketServer<
@@ -68,6 +67,7 @@ export default function connectIo(server: HTTPServer) {
 					players: {},
 					started: false,
 					id: roomId,
+					hands: {},
 				};
 
 				room.players[username] = { index: 0, score: 0, username };
@@ -79,7 +79,13 @@ export default function connectIo(server: HTTPServer) {
 					.sign(secret);
 
 				socket.join(roomId);
-				callback(jwt, room);
+				callback(jwt, {
+					board: {},
+					host: username,
+					players: room.players,
+					started: false,
+					id: roomId,
+				});
 				io.to(roomId).emit("playersUpdate", room.players);
 			})
 			.on("joinRoom", async (roomId, username, callback) => {
@@ -98,7 +104,13 @@ export default function connectIo(server: HTTPServer) {
 				if (room.started) return callback(jwt, JoinError.AlreadyStarted);
 
 				socket.join(roomId);
-				callback(jwt, room);
+				callback(jwt, {
+					board: {},
+					host: room.host,
+					players: room.players,
+					started: false,
+					id: roomId,
+				});
 				io.to(roomId).emit("playersUpdate", room.players);
 			})
 			.on("updateAvatar", (seed, callback) => {
@@ -132,13 +144,13 @@ export default function connectIo(server: HTTPServer) {
 				for (const player of allPlayers) {
 					player.emit(
 						"gameStart",
-						(hands[player.data.username] = generateHand(room.deck)),
+						(room.hands[player.data.username] = generateHand(room.deck)),
 						room.deck.length,
 					);
 				}
 
 				const sortedPlayers = Object.keys(room.players)
-					.map((username) => [username, countTiles(hands[username] ?? [])] as const)
+					.map((username) => [username, countTiles(room.hands[username] ?? [])] as const)
 					.sort(([, one], [, two]) => two - one);
 				for (const [index, [username]] of sortedPlayers.entries()) {
 					const player = room.players[username];
@@ -159,7 +171,7 @@ export default function connectIo(server: HTTPServer) {
 				const currentTurn = getCurrentTurn(room.players);
 				if (socket.data.username !== currentTurn) return callback(PlaceError.NotYourTurn);
 
-				const hand = [...(hands[socket.data.username] ?? [])];
+				const hand = [...(room.hands[socket.data.username] ?? [])];
 
 				const board = structuredClone(room.board);
 				const deck = structuredClone(room.deck);
@@ -200,7 +212,7 @@ export default function connectIo(server: HTTPServer) {
 				};
 				io.to(roomId).emit("tilesPlaced", tiles, room.deck.length);
 				io.to(roomId).emit("playersUpdate", room.players);
-				callback((hands[socket.data.username] = sortHand(hand)));
+				callback((room.hands[socket.data.username] = sortHand(hand)));
 				if (!hand.length) io.to(roomId).emit("gameEnd", EndReason.NoTiles);
 			})
 			.on("exchangeTiles", (indexes, callback) => {
@@ -213,7 +225,7 @@ export default function connectIo(server: HTTPServer) {
 				if (socket.data.username !== currentTurn)
 					return callback(ExchangeError.NotYourTurn);
 
-				const hand = [...(hands[socket.data.username] ?? [])];
+				const hand = [...(room.hands[socket.data.username] ?? [])];
 				const deck = structuredClone(room.deck);
 
 				for (const index of indexes) {
@@ -239,7 +251,7 @@ export default function connectIo(server: HTTPServer) {
 					seed: player?.seed,
 				};
 				io.to(roomId).emit("playersUpdate", room.players);
-				callback((hands[socket.data.username] = sortHand(hand)));
+				callback((room.hands[socket.data.username] = sortHand(hand)));
 			})
 			.on("disconnecting", () => {
 				const roomId = [...socket.rooms.values()][1];
@@ -274,9 +286,10 @@ export default function connectIo(server: HTTPServer) {
 				socket.join(roomId);
 				callback({
 					...room,
-					deck: [],
+					deck: undefined,
+					hands: undefined,
 					deckLength: room.deck.length,
-					hand: (hands[socket.data.username] ??= generateHand(room.deck)),
+					hand: (room.hands[socket.data.username] ??= generateHand(room.deck)),
 				});
 				io.to(roomId).emit("playersUpdate", room.players);
 			});

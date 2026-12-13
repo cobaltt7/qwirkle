@@ -1,7 +1,7 @@
 import { defineStore } from "pinia";
 
 import { EndReason, FULL_DECK_SIZE, GO_OUT_BONUS } from "../../common/constants.js";
-import { Board, HeldTile, PlacedTile, Room } from "../../common/types";
+import { Board, HeldTile, PlacedTile, PublicRoom } from "../../common/types";
 import { calculatePoints, JWTClaims } from "../../common/util.js";
 
 function getUsername() {
@@ -26,7 +26,7 @@ const useStore = defineStore("state", {
 		disconnected: false,
 		status: null as null | "joined" | "started" | "ended",
 		hand: [] as HeldTile[],
-		room: null as Room | null,
+		room: null as PublicRoom | null,
 		endReason: null as null | EndReason,
 		board: {} as Board,
 		selectedTile: -1,

@@ -42,7 +42,7 @@ import { Vue, Component, Ref, Hook, toNative } from "vue-facing-decorator";
 import { ROOM_PARAMETER, JoinError } from "../common/constants.js";
 import useStore from "./common/store.js";
 import socket from "./common/socket.js";
-import { Room } from "../common/types.js";
+import { PublicRoom } from "../common/types.js";
 
 @Component
 class Home extends Vue {
@@ -71,7 +71,7 @@ class Home extends Vue {
 			socket.emit("joinRoom", roomId.toUpperCase(), username, handleJoin);
 		else socket.emit("createRoom", username, handleJoin);
 
-		function handleJoin(jwt: string, room: Room | JoinError) {
+		function handleJoin(jwt: string, room: PublicRoom | JoinError) {
 			localStorage.setItem("auth", jwt);
 			if (typeof room === "number") return alert(JoinError[room]);
 

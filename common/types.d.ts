@@ -19,7 +19,9 @@ export interface ServerToClientEvents {
 export interface ClientToServerEvents {
 	reconnect(
 		jwt: string,
-		callback: (response: JoinError | (Room & { deckLength: number; hand: Tile[] })) => void,
+		callback: (
+			response: JoinError | (PublicRoom & { deckLength: number; hand: Tile[] }),
+		) => void,
 	): void;
 	exchangeTiles(tiles: number[], callback: (hand: ExchangeError | Tile[]) => void): void;
 	placeTiles(tiles: PlacedTile[], callback: (hand: PlaceError | Tile[]) => void): void;
@@ -27,9 +29,12 @@ export interface ClientToServerEvents {
 	joinRoom(
 		roomId: string,
 		username: string,
-		callback: (jwt: string, room: JoinError | Room) => void,
+		callback: (jwt: string, room: JoinError | PublicRoom) => void,
 	): void;
-	createRoom(username: string, callback: (jwt: string, room: JoinError | Room) => void): void;
+	createRoom(
+		username: string,
+		callback: (jwt: string, room: JoinError | PublicRoom) => void,
+	): void;
 	startGame(callback: (response?: StartError) => void): void;
 }
 export interface InterServerEvents {}
@@ -60,8 +65,10 @@ export type Room = {
 	players: Players;
 	started: boolean;
 	id: string;
+	hands: Record<string, Tile[]>;
 };
-export type Rooms = Record<string, Room>;
+export type PublicRoom = Omit<Room, "hands" | "deck"> & { hands?: undefined; deck?: undefined };
+export type Rooms = Record<string, Room | undefined>;
 export type Board = { [y: number]: { [x: number]: PlacedTile } };
 export type Player = {
 	index: number;
