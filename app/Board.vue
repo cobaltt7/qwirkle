@@ -58,6 +58,7 @@ export default toNative(Board);
 	align-items: flex-start;
 	border: 1px solid #000;
 	height: 100%;
+	overflow: scroll;
 }
 
 .board::-webkit-scrollbar {
