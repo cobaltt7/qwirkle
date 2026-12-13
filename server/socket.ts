@@ -231,6 +231,11 @@ export default function connectIo(server: HTTPServer) {
 				const hand = [...(room.hands[socket.data.username] ?? [])];
 				const deck = structuredClone(room.deck);
 
+				const tiles = indexes
+					.map((index) => hand[index])
+					.filter((tile): tile is Tile => !!tile);
+				if (tiles.length !== indexes.length) return callback(ExchangeError.MissingTile);
+
 				for (const index of indexes) {
 					const newTile = getRandomTile(deck);
 					if (!newTile) return callback(ExchangeError.DeckEmpty);
@@ -238,13 +243,9 @@ export default function connectIo(server: HTTPServer) {
 					hand[index] = newTile;
 				}
 
-				const tiles = indexes
-					.map((index) => hand[index])
-					.filter((tile): tile is Tile => !!tile);
-				if (tiles.length !== indexes.length) return callback(ExchangeError.MissingTile);
 				deck.push(...tiles);
-
 				room.deck = deck;
+
 				const player = room.players[socket.data.username];
 				room.players[socket.data.username] = {
 					index: (player?.index ?? 0) + Object.keys(room.players).length,
