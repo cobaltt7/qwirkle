@@ -65,7 +65,7 @@ describe("verifyTile", () => {
 		).toEqual(PlaceError.DuplicateColumnItems));
 
 	it("should fail on a missing tile", () =>
-		expect(verifyTile({ x: 0, y: 0 }, [])).toEqual(PlaceError.UnknownTile));
+		expect(verifyTile({ x: 0, y: 0 }, [])).toEqual(PlaceError.TileNotPlaced));
 
 	it("should pass with a matching color in the row", () =>
 		expect(

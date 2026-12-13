@@ -49,7 +49,7 @@ class Tile extends Vue {
 	tilePlaced() {
 		const state = useStore();
 		const heldTile = state.hand[state.selectedTile];
-		if (!heldTile) return alert(PlaceError[PlaceError.MissingTile]);
+		if (!heldTile) return alert(PlaceError[PlaceError.TileNotHeld]);
 		const board = Object.fromEntries(
 			Object.entries(toRaw(state.board)).map(([y, value]) => [
 				y,
@@ -59,7 +59,7 @@ class Tile extends Vue {
 			]),
 		);
 
-		if (board[this.y]?.[this.x]) return alert(PlaceError[PlaceError.AlreadyPlaced]);
+		if (board[this.y]?.[this.x]) return alert(PlaceError[PlaceError.LocationAlreadyPlaced]);
 
 		if (!state.room) return alert(PlaceError[PlaceError.NotInRoom]);
 

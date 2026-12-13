@@ -97,7 +97,7 @@ export default function connectIo(server: HTTPServer) {
 				socket.data.username = username;
 
 				const room = rooms[roomId];
-				if (!room) return callback(jwt, JoinError.UndefinedRoom);
+				if (!room) return callback(jwt, JoinError.RoomNotFound);
 
 				if (room?.players[username]) return callback(jwt, JoinError.DuplicateUsername);
 				room.players[username] = { index: 0, score: 0, username };
@@ -119,12 +119,12 @@ export default function connectIo(server: HTTPServer) {
 				if (!roomId) return callback(StartError.NotInRoom);
 
 				const room = rooms[roomId];
-				if (!room) return callback(StartError.UndefinedRoom);
+				if (!room) return callback(StartError.RoomNotFound);
 
 				if (room.started) return callback(StartError.AlreadyStarted);
 
 				const player = room.players[socket.data.username];
-				if (!player) return callback(StartError.NoPermissions);
+				if (!player) return callback(StartError.NotHost);
 
 				player.seed = seed;
 				room.players[socket.data.username] = player;
@@ -135,9 +135,9 @@ export default function connectIo(server: HTTPServer) {
 				const roomId = [...socket.rooms.values()][1];
 				if (!roomId) return callback(StartError.NotInRoom);
 				const room = rooms[roomId];
-				if (!room) return callback(StartError.UndefinedRoom);
+				if (!room) return callback(StartError.RoomNotFound);
 				if (room.started) return callback(StartError.AlreadyStarted);
-				if (room.host !== socket.data.username) return callback(StartError.NoPermissions);
+				if (room.host !== socket.data.username) return callback(StartError.NotHost);
 
 				room.started = true;
 
@@ -174,10 +174,12 @@ export default function connectIo(server: HTTPServer) {
 				callback();
 			})
 			.on("placeTiles", (tiles, callback) => {
+				if (!tiles.length) return callback(PlaceError.NoSelectedTiles);
+
 				const roomId = [...socket.rooms.values()][1];
 				if (!roomId || !socket.data.username) return callback(PlaceError.NotInRoom);
 				const room = rooms[roomId];
-				if (!room) return callback(PlaceError.UndefinedRoom);
+				if (!room) return callback(PlaceError.RoomNotFound);
 
 				const currentTurn = getCurrentTurn(room.players);
 				if (socket.data.username !== currentTurn) return callback(PlaceError.NotYourTurn);
@@ -187,14 +189,14 @@ export default function connectIo(server: HTTPServer) {
 				const board = structuredClone(room.board);
 				const deck = structuredClone(room.deck);
 				for (const tile of tiles) {
-					if (board[tile.y]?.[tile.x]) return callback(PlaceError.AlreadyPlaced);
+					if (board[tile.y]?.[tile.x]) return callback(PlaceError.LocationAlreadyPlaced);
 					(board[tile.y] ??= {})[tile.x] = tile;
 
 					const index = hand.findIndex(
 						(heldTile) =>
 							heldTile.color === tile.color && heldTile.shape === tile.shape,
 					);
-					if (index === -1) return callback(PlaceError.MissingTile);
+					if (index === -1) return callback(PlaceError.TileNotHeld);
 
 					const newTile = getRandomTile(deck);
 					if (newTile) hand[index] = newTile;
@@ -239,7 +241,7 @@ export default function connectIo(server: HTTPServer) {
 				const roomId = [...socket.rooms.values()][1];
 				if (!roomId || !socket.data.username) return callback(ExchangeError.NotInRoom);
 				const room = rooms[roomId];
-				if (!room) return callback(ExchangeError.UndefinedRoom);
+				if (!room) return callback(ExchangeError.RoomNotFound);
 
 				const currentTurn = getCurrentTurn(room.players);
 				if (socket.data.username !== currentTurn)
@@ -306,9 +308,9 @@ export default function connectIo(server: HTTPServer) {
 				socket.data.username = username;
 
 				const room = rooms[roomId];
-				if (!room) return callback(JoinError.UndefinedRoom);
+				if (!room) return callback(JoinError.RoomNotFound);
 
-				if (!room?.players[username]) return callback(JoinError.CantRejoin);
+				if (!room?.players[username]) return callback(JoinError.NotInRoom);
 				room.players[username].disconnected = false;
 
 				socket.join(roomId);

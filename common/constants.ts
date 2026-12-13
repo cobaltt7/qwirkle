@@ -12,33 +12,34 @@ export const QWIRKLE_BONUS = 6;
 export const GO_OUT_BONUS = 6;
 
 export enum PlaceError {
-	UndefinedRoom,
+	RoomNotFound,
 	NotInRoom,
-	AlreadyPlaced,
-	MissingTile,
+	NotYourTurn,
+	LocationAlreadyPlaced,
+	TileNotHeld,
+	NoSelectedTiles,
+	TileNotPlaced,
 	NoNeighbors,
 	InconsistentRowItems,
 	DuplicateRowItems,
 	InconsistentColumnItems,
 	DuplicateColumnItems,
-	UnknownTile,
-	NotYourTurn,
 	NotInLine,
 }
 export enum JoinError {
-	UndefinedRoom,
+	RoomNotFound,
 	DuplicateUsername,
 	AlreadyStarted,
-	CantRejoin,
+	NotInRoom,
 }
 export enum StartError {
-	UndefinedRoom,
+	RoomNotFound,
 	NotInRoom,
 	AlreadyStarted,
-	NoPermissions,
+	NotHost,
 }
 export enum ExchangeError {
-	UndefinedRoom,
+	RoomNotFound,
 	NotInRoom,
 	MissingTile,
 	NotYourTurn,

@@ -14,7 +14,7 @@ import {
 
 export function verifyTile(location: Location, board: Board): PlaceError | undefined {
 	const tile = board[location.y]?.[location.x];
-	if (!tile) return PlaceError.UnknownTile;
+	if (!tile) return PlaceError.TileNotPlaced;
 
 	const { row, column } = getNeighbors(tile, board);
 	if (
