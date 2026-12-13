@@ -163,6 +163,16 @@ export default function connectIo(server: HTTPServer) {
 				io.to(roomId).emit("playersUpdate", room.players);
 				callback();
 			})
+			.on("chatMessage", (message, callback) => {
+				const roomId = [...socket.rooms.values()][1];
+				if (!roomId || !socket.data.username) return callback(PlaceError.NotInRoom);
+
+				io.to(roomId).emit("chatMessage", {
+					author: socket.data.username,
+					content: message,
+				});
+				callback();
+			})
 			.on("placeTiles", (tiles, callback) => {
 				const roomId = [...socket.rooms.values()][1];
 				if (!roomId || !socket.data.username) return callback(PlaceError.NotInRoom);
@@ -213,6 +223,12 @@ export default function connectIo(server: HTTPServer) {
 				};
 				io.to(roomId).emit("tilesPlaced", tiles, room.deck.length);
 				io.to(roomId).emit("playersUpdate", room.players);
+				io.to(roomId).emit("chatMessage", {
+					author: socket.data.username,
+					system: true,
+					content: points + (points === 1 ? " point" : " points"),
+					qwirkles: neighborhood.filter((line) => line.length === QWIRKLE_LENGTH).length,
+				});
 				callback((room.hands[socket.data.username] = sortHand(hand)));
 				if (!hand.length) {
 					io.to(roomId).emit("gameEnd", EndReason.NoTiles);
@@ -256,6 +272,13 @@ export default function connectIo(server: HTTPServer) {
 					seed: player?.seed,
 				};
 				io.to(roomId).emit("playersUpdate", room.players);
+				io.to(roomId).emit("chatMessage", {
+					author: socket.data.username,
+					system: true,
+					content: `Exchanged ${indexes.length} ${
+						indexes.length === 1 ? "tile" : "tiles"
+					}`,
+				});
 				callback((room.hands[socket.data.username] = sortHand(hand)));
 			})
 			.on("disconnecting", () => {

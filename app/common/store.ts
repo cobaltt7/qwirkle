@@ -1,7 +1,14 @@
 import { defineStore } from "pinia";
 
 import { EndReason, FULL_DECK_SIZE, GO_OUT_BONUS } from "../../common/constants.js";
-import { Board, JWTClaims, HeldTile, PlacedTile, PublicRoom } from "../../common/types";
+import {
+	Board,
+	ChatMessage,
+	JWTClaims,
+	HeldTile,
+	PlacedTile,
+	PublicRoom,
+} from "../../common/types";
 import { calculatePoints } from "../../common/util.js";
 
 function getUsername() {
@@ -32,6 +39,7 @@ const useStore = defineStore("state", {
 		selectedTile: -1,
 		deckLength: FULL_DECK_SIZE,
 		lastMove: new Map<number, Set<number>>(),
+		chatMessages: [] as ChatMessage[],
 	}),
 	getters: {
 		boardSize(): { rows: [number, number]; columns: [number, number] } {

@@ -34,6 +34,10 @@ socket
 
 		state.room.players = players;
 	})
+	.on("chatMessage", (message) => {
+		const state = useStore();
+		state.chatMessages.push(message);
+	})
 	.on("tilesPlaced", (tiles, deckLength) => {
 		const state = useStore();
 		state.resetBoard();

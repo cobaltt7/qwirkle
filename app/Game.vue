@@ -1,5 +1,8 @@
 <template>
-	<PlayersList :scores="true" :players />
+	<section class="top-bar">
+		<PlayersList :scores="true" :players />
+		<Chat />
+	</section>
 
 	<Board />
 
@@ -48,8 +51,9 @@ import Hand from "./Hand.vue";
 import { HeldTile } from "../common/types";
 import Board from "./Board.vue";
 import { getCurrentTurn } from "../common/util.ts";
+import Chat from "./Chat.vue";
 
-@Component({ components: { Board, ExchangeTiles, Hand, PlayersList, Tile } })
+@Component({ components: { Board, Chat, ExchangeTiles, Hand, PlayersList, Tile } })
 class Game extends Vue {
 	scale = 1;
 	SCALE_BOUNDS = [0.35, 1.5] as const;
@@ -115,6 +119,11 @@ class Game extends Vue {
 export default toNative(Game);
 </script>
 <style scoped>
+.top-bar {
+	display: flex;
+	justify-content: space-between;
+}
+
 .hand {
 	width: 100%;
 	height: 125px;

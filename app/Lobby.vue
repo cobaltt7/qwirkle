@@ -1,5 +1,9 @@
 <template>
-	<PlayersList :players />
+	<section class="top-bar">
+		<PlayersList :players />
+		<Chat />
+	</section>
+
 	<section class="content">
 		<p>
 			Game Code: <code>{{ roomId }}</code>
@@ -42,6 +46,11 @@ class Lobby extends Vue {
 export default toNative(Lobby);
 </script>
 <style scoped>
+.top-bar {
+	display: flex;
+	justify-content: space-between;
+}
+
 code {
 	border: 1px solid #333;
 	border-radius: 5px;

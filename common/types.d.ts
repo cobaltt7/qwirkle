@@ -15,6 +15,7 @@ export interface ServerToClientEvents {
 	playersUpdate(players: Players): void;
 	gameStart(hand: Tile[], deckLength: number): void;
 	gameEnd(reason: EndReason): void;
+	chatMessage(message: ChatMessage): void;
 }
 export interface ClientToServerEvents {
 	reconnect(
@@ -36,6 +37,7 @@ export interface ClientToServerEvents {
 		callback: (jwt: string, room: JoinError | PublicRoom) => void,
 	): void;
 	startGame(callback: (response?: StartError) => void): void;
+	chatMessage(message: string, callback: (response?: PlaceError) => void): void;
 }
 export interface InterServerEvents {}
 export interface SocketData {
@@ -79,5 +81,7 @@ export type Player = {
 	disconnected?: boolean;
 };
 export type Players = Record<string, Player>;
+
+export type ChatMessage = { author: string; content: string; system?: boolean; qwirkles?: number };
 
 export type JWTClaims = { username: string; roomId: string };
