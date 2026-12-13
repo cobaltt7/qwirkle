@@ -1,5 +1,5 @@
 <template>
-	<section class="board" :style="{ '--scale': scale }">
+	<section class="board" :style="{ '--scale': scale.toFixed(2) }">
 		<div class="rows" v-dragscroll>
 			<div class="row" v-for="rowIndex in boardSize.rows[1] - boardSize.rows[0] + 3">
 				<Tile
