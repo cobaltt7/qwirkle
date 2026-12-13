@@ -131,7 +131,7 @@ class Game extends Vue {
 		)
 			return;
 
-		if (/^[1-6]$/.test(event.key)) this.selectTile(Number(event.key));
+		if (/^[1-6]$/.test(event.key)) this.selectTile(Number(event.key) - 1);
 		else if (event.key === "Escape") this.reset();
 		else if (
 			event.key === "Enter"
