@@ -131,4 +131,8 @@ export default toNative(Game);
 	width: calc(100% * var(--deck-size));
 	height: 10px;
 }
+
+:global(main:has(.board)) {
+	height: calc(100% - 75px);
+}
 </style>

@@ -37,7 +37,6 @@ export default toNative(PlayersList);
 	align-items: center;
 	margin-bottom: 20px;
 	padding-bottom: 10px;
-	height: 150px;
 	overflow: auto;
 }
 [data-index]::before {

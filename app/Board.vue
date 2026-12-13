@@ -58,7 +58,6 @@ export default toNative(Board);
 	align-items: flex-start;
 	border: 1px solid #000;
 	height: 100%;
-	min-height: 0;
 }
 
 .board::-webkit-scrollbar {
@@ -98,9 +97,5 @@ export default toNative(Board);
 .zoom button span {
 	height: 10.5px;
 	line-height: 0;
-}
-
-:global(main:has(.board)) {
-	height: calc(100% - 75px);
 }
 </style>
