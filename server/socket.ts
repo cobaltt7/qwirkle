@@ -213,7 +213,10 @@ export default function connectIo(server: HTTPServer) {
 				io.to(roomId).emit("tilesPlaced", tiles, room.deck.length);
 				io.to(roomId).emit("playersUpdate", room.players);
 				callback((room.hands[socket.data.username] = sortHand(hand)));
-				if (!hand.length) io.to(roomId).emit("gameEnd", EndReason.NoTiles);
+				if (!hand.length) {
+					io.to(roomId).emit("gameEnd", EndReason.NoTiles);
+					rooms[roomId] = undefined;
+				}
 			})
 			.on("exchangeTiles", (indexes, callback) => {
 				const roomId = [...socket.rooms.values()][1];
