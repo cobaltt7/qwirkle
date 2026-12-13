@@ -125,32 +125,27 @@ export default toNative(Tile);
 }
 
 .last .background {
-	z-index: 5;
+	z-index: 4;
 }
 
-.last::before,
 .qwirkle::before {
 	position: absolute;
+	z-index: 1;
+	box-shadow: 0 0 calc(20px * var(--scale)) calc(15px * var(--scale)) yellow;
 	width: 100%;
 	height: 100%;
 	content: "";
 }
 
-.qwirkle::before {
-	z-index: 1;
-	box-shadow: 0 0 20px 15px yellow;
-}
-
-.last::before {
-	z-index: 4;
-	box-shadow: 0 0 0 5px dimgrey;
-}
-
-.last.qwirkle::before {
+.last::after {
+	position: absolute;
+	top: calc(-5px * var(--scale));
+	left: calc(-5px * var(--scale));
 	z-index: 3;
-	box-shadow:
-		0 0 0 5px dimgrey,
-		0 0 20px 15px yellow;
+	background: dimgrey;
+	width: calc(100% + (10px * var(--scale)));
+	height: calc(100% + (10px * var(--scale)));
+	content: "";
 }
 
 @keyframes qwirkle {
