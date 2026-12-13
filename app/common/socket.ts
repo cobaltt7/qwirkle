@@ -23,14 +23,16 @@ socket
 		const oldPlayers = Object.keys(state.room.players).length;
 		const newPlayers = Object.keys(players).length;
 
-		state.room.players = players;
-
 		if (
 			oldPlayers > newPlayers
-			|| (state.status === "started" && state.username === getCurrentTurn(players))
+			|| (state.status === "started"
+				&& getCurrentTurn(players) == state.username
+				&& getCurrentTurn(state.room.players) != state.username)
 		)
 			await chime.play();
 		else if (newPlayers < oldPlayers) await beep.play();
+
+		state.room.players = players;
 	})
 	.on("tilesPlaced", (tiles, deckLength) => {
 		const state = useStore();
