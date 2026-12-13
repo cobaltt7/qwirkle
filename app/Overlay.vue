@@ -44,6 +44,7 @@ section {
 	left: 0;
 	justify-content: center;
 	align-items: center;
+	z-index: 100;
 	background-color: #000c;
 	width: 100vw;
 	height: 100vh;
