@@ -62,6 +62,7 @@ export default toNative(Chat);
 
 .chat > * {
 	width: 100%;
+	height: 20px;
 	overflow-anchor: none;
 }
 
@@ -71,9 +72,5 @@ export default toNative(Chat);
 
 .message.system {
 	font-style: italic;
-}
-
-.author img {
-	height: 20px;
 }
 </style>
